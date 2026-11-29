@@ -1,0 +1,120 @@
+[
+  {
+    "n": 6,
+    "maxCoordinate": 6,
+    "threshold": 59,
+    "counts": {
+      "vectors": 924,
+      "instancesAtOrAbove": 301,
+      "instancesStrictlyAbove": 292,
+      "tooFewRowsStrict": 155,
+      "rankDeficientStrict": 137
+    },
+    "equalities": [
+      {
+        "normal": [
+          1,
+          2,
+          2,
+          3,
+          4,
+          5
+        ],
+        "c": 1,
+        "norm": 59,
+        "independentRowMasks": [
+          23,
+          26,
+          28,
+          38,
+          41,
+          48
+        ],
+        "totalRows": 6
+      }
+    ]
+  },
+  {
+    "n": 7,
+    "maxCoordinate": 14,
+    "threshold": 203,
+    "counts": {
+      "vectors": 116280,
+      "instancesAtOrAbove": 56969,
+      "instancesStrictlyAbove": 56826,
+      "tooFewRowsStrict": 46460,
+      "rankDeficientStrict": 10366
+    },
+    "equalities": [
+      {
+        "normal": [
+          1,
+          2,
+          4,
+          4,
+          6,
+          7,
+          9
+        ],
+        "c": 1,
+        "norm": 203,
+        "independentRowMasks": [
+          31,
+          46,
+          52,
+          56,
+          76,
+          82,
+          97
+        ],
+        "totalRows": 7
+      },
+      {
+        "normal": [
+          2,
+          2,
+          3,
+          4,
+          5,
+          8,
+          9
+        ],
+        "c": 1,
+        "norm": 203,
+        "independentRowMasks": [
+          45,
+          46,
+          51,
+          56,
+          75,
+          84,
+          96
+        ],
+        "totalRows": 7
+      },
+      {
+        "normal": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "c": 1,
+        "norm": 203,
+        "independentRowMasks": [
+          30,
+          45,
+          51,
+          56,
+          75,
+          84,
+          98
+        ],
+        "totalRows": 7
+      }
+    ]
+  }
+]
