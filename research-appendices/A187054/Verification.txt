@@ -1,0 +1,12 @@
+The reduction and its independent axiom audit are under reductions/ and reduction-audit.txt.
+The three written proofs are reduction.md, squarefree.md and seven.md. Together they cover every n>119 except possibly squarefree n congruent to 7 modulo 8. The latter two arguments received an independent mathematical and exact arithmetic audit.
+Transfers.lean and SevenTransfers.lean verify the stated algebraic identities. The lattice and spectral arguments are given in the written proofs.
+
+To run the complete finite scan in PowerShell 7:
+Add-Type -Path ./VerifyRange.cs -CompilerOptions '/optimize'
+[SquareFullRange]::Check(1000000000)
+
+The scan found 67231 positive square-full integers at most 1000000000.
+The exact-three exceptions were 1,2,4,5,7,8,15,23,31,87,111,119.
+All n from 120 to 1000000000 were represented; 512 sufficed as an upper bound on the smallest summand.
+The finite scan uses external integer code. The general conjecture remains open.

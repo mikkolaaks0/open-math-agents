@@ -1,0 +1,2 @@
+'HeronProof.counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HeronProof.from_upper' depends on axioms: [propext, Classical.choice, Quot.sound]

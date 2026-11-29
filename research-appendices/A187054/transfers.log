@@ -1,0 +1,7 @@
+'A187054.double_of_mixed_squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A187054.half_of_squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A187054.four_of_double' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A187054.residues_for_five_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A187054.residues_for_three_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A187054.nine_of_three_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A187054.twenty_five_of_five_form' depends on axioms: [propext, Classical.choice, Quot.sound]
