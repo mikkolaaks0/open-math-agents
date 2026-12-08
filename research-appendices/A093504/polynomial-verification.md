@@ -1,0 +1,7 @@
+# Verification of least-prime rounding with quadratic increments
+
+The recurrence starts at the prime 2. At index $i$ it chooses the smallest prime at least the previous term plus $(i+1)^2$. The set of indices at which two consecutive terms are consecutive ordinary primes is finite. The error over $2+\sum_{j=1}^n j^2$ is $O_\varepsilon(n^{2.345+\varepsilon})$ for each $\varepsilon>0$, and $q_n/n^3$ tends to $1/3$.
+
+The finite lemmas in `PrimeRecurrence.lean` hold for all positive integer increments and use no analytic hypothesis. The main declarations in `QuadraticGaps.lean` use the single hypothesis `A093504Asymptotics.MeanSquareGaps` from `PowerSaving.lean`. This expresses the natural-number instance of Stadlmann's unconditional prime-gap theorem, whose published proof is the external mathematical input. [Stadlmann, Theorem 1](https://arxiv.org/html/2212.10867v2#S1)
+
+To reproduce the build in Lean and Mathlib 4.33.1, stage `OMAReductions.R_oeis_a093504_R1_H2_R1` from Left to Solve. Compile `GapTransfer` and `GrowthBounds`, then `PowerSaving`. Add their compiled directory to `LEAN_PATH`. Compile `PrimeRecurrence.lean` with `lean -o PrimeRecurrence.olean PrimeRecurrence.lean`, add that directory to `LEAN_PATH`, and compile `QuadraticGaps.lean`. The finite and asymptotic arguments appear under `PrimeRecurrence.squared_excess_le`, `QuadraticGaps.finite_successive_indices`, `QuadraticGaps.excess_power_bound` and `QuadraticGaps.cubic_asymptotic`.
