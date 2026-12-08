@@ -1,0 +1,7 @@
+'PrimeRecurrence.squared_excess_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticGaps.finite_successive_indices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticGaps.excess_power_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticGaps.cubic_asymptotic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolynomialGaps.finite_of_power_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolynomialGaps.finite_power_increment_indices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolynomialGaps.finite_comparable_increments' depends on axioms: [propext, Classical.choice, Quot.sound]

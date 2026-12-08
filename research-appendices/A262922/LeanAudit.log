@@ -1,0 +1,5 @@
+'GcdRecurrencePeriods.no_eventual_period_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GcdRecurrencePeriods.no_eventual_period_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GcdRecurrencePeriods.no_eventual_period_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GcdRecurrencePeriods.no_eventual_odd_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GcdRecurrencePeriods.eventual_period_even_and_ge_four' depends on axioms: [propext, Classical.choice, Quot.sound]

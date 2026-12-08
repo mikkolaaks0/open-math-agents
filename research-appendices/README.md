@@ -6,7 +6,7 @@ This directory records Lean certificates and mathematical arguments produced for
 
 - [A093504 and A093503](A093504/README.md) includes an exact counterexample to a prime-gap hypothesis, the Lean proof of the separate growth hypothesis, and deductions from a published prime-gap estimate.
 - [A229088](A229088/README.md) proves the divisor-sum criterion for even integers.
-- [A262922](A262922/README.md) excludes affine periods 1, 2 and 3 in Lean and gives a mathematical proof excluding every odd period.
+- [A262922](A262922/README.md) excludes every odd affine period, and period 2, in Lean.
 - [Polynomial prime rounding](A093504/polynomial-increments.md) gives growth and prime-gap results for least-prime rounding with increasing increments, including a Lean proof for quadratic increments.
 - [Erdős 388](Erdos388/README.md) gives a stronger bound and two logarithmic inequalities for equal rising factorials.
 - [Erdős 159](Erdos159/README.md) proves the finite initial bound in reduction R4.H2.

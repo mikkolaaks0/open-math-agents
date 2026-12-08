@@ -726,3 +726,533 @@ theorem no_eventual_period_three (R : ℕ) (hR : 4 ≤ R) (u : ℕ → ℕ) (hu 
   exact cycle_impossible C hR
 
 end GcdRecurrencePeriods
+
+namespace GcdRecurrencePeriods
+
+-- Insert in namespace GcdRecurrencePeriods after phase_stabilizes.
+private theorem uniform_affine_phases (R P : ℕ) (hP : 0 < P) (u : ℕ → ℕ) (hu : 0 < u 0)
+    (hrec : ∀ n : ℕ, u (n + 1) = step R (n + 2) (u n)) {N : ℕ}
+    (hN : ∀ n ≥ N, u (n + 2 * P) + u n = 2 * u (n + P)) :
+    ∃ (Q : ℕ) (a s : ℕ → ℕ), 2 ≤ Q ∧ (∀ i, 0 < a i) ∧
+      (∀ i, a (i + P) = a i + s i) ∧ (∀ i, s (i + P) = s i) ∧
+      (∀ i j, a (i + 1) + s (i + 1) * j = step R (Q + i + P * j) (a i + s i * j)) ∧
+      (∀ i, (∀ j, (a i + s i * j).gcd (Q + i + P * j) = 1) ∨
+        ∀ j, (a i + s i * j).gcd (Q + i + P * j) ≠ 1) := by
+  classical
+  have hpos (n : ℕ) : 0 < u n := by
+    induction n with
+    | zero => exact hu
+    | succ n ih => rw [hrec]; exact step_pos _ _ ih
+  let f (i j : ℕ) := u (N + i + P * j)
+  have zeroDiff (i j : ℕ) : f i (j + 2) + f i j = 2 * f i (j + 1) := by
+    have h := hN (N + i + P * j) (by omega)
+    simpa only [f, Nat.mul_add, Nat.mul_one, Nat.mul_comm P 2, Nat.add_assoc] using h
+  choose s hs using fun i => affine_of_zero_second_difference (f i) (zeroDiff i)
+  have shift (i j : ℕ) : f (i + P) j = f i (j + 1) := by
+    dsimp [f]
+    congr 1; ring
+  have sPeriod (i : ℕ) : s (i + P) = s i := by
+    have h₀ := shift i 0
+    have h₁ := shift i 1
+    rw [hs (i + P) 1, hs i 2] at h₁
+    rw [hs i 1] at h₀
+    omega
+  have recurrence (i j : ℕ) : f (i + 1) j = step R (N + 2 + i + P * j) (f i j) := by
+    simpa only [f, show N + (i + 1) + P * j = N + i + P * j + 1 by ring,
+      show N + 2 + i + P * j = N + i + P * j + 2 by ring] using hrec (N + i + P * j)
+  have stable (i : ℕ) := phase_stabilizes (R := R) (q := N + 2 + i) (P := P)
+    (a := f i 0) (s := s i) (b := f (i + 1) 0) (t := s (i + 1))
+    (hpos _) (fun j => by simpa only [← hs] using recurrence i j)
+  choose T hT using stable
+  let J := (Finset.range P).sup T
+  let D := N + P * J
+  let a (i : ℕ) := u (D + i)
+  have shape (i j : ℕ) : u (D + i + P * j) = a i + s i * j := by
+    have he : u (D + i + P * j) = f i (J + j) := by dsimp [D, f]; congr 1; ring
+    have ea : a i = f i J := by dsimp [a, D, f]; congr 1; ring
+    rw [he, ea, hs i (J + j), hs i J, Nat.mul_add, Nat.add_assoc]
+  refine ⟨D + 2, a, s, by omega, (fun i => hpos _), ?_, sPeriod, ?_, ?_⟩
+  · intro i
+    simpa only [a, Nat.mul_one, Nat.add_assoc] using shape i 1
+  · intro i j
+    rw [← shape, ← shape]
+    simpa only [show D + (i + 1) + P * j = D + i + P * j + 1 by ring,
+      show D + 2 + i + P * j = D + i + P * j + 2 by ring] using hrec (D + i + P * j)
+  · intro i
+    let r := i % P
+    let k (j : ℕ) := J + i / P + j
+    have hr : r < P := Nat.mod_lt _ hP
+    have hbound (j : ℕ) : T r ≤ k j := by
+      have h : T r ≤ J := Finset.le_sup (f := T) (Finset.mem_range.mpr hr)
+      exact h.trans ((Nat.le_add_right J (i / P)).trans (Nat.le_add_right _ j))
+    have index (j : ℕ) : D + i + P * j = N + r + P * k j := by
+      calc
+        _ = D + (r + P * (i / P)) + P * j := by rw [show r + P * (i / P) = i from Nat.mod_add_div i P]
+        _ = _ := by dsimp [D, k]; ring
+    have value (j : ℕ) : a i + s i * j = f r 0 + s r * k j := by
+      rw [← shape, ← hs, index]
+    have modulus (j : ℕ) : D + 2 + i + P * j = N + 2 + r + P * k j := by
+      have h := index j
+      omega
+    rcases hT r with hadd | hdiv
+    · exact Or.inl (fun j => by rw [value, modulus]; exact hadd _ (hbound j))
+    · exact Or.inr (fun j => by rw [value, modulus]; exact hdiv _ (hbound j))
+
+end GcdRecurrencePeriods
+
+namespace GcdRecurrencePeriods
+
+private theorem odd_input {x q : Nat} (hc : x.gcd q = 1) (hq : q % 2 = 0) :
+    x % 2 = 1 := by
+  by_cases hx : x % 2 = 0
+  · have hd : 2 ∣ x.gcd q := Nat.dvd_gcd (Nat.dvd_of_mod_eq_zero hx) (Nat.dvd_of_mod_eq_zero hq)
+    have := Nat.mod_eq_zero_of_dvd hd
+    omega
+  · omega
+
+/-- Four fixed addition phases around an odd-period central division are incompatible
+with the two possible affine forms of the division. The five stages start at index `Q-2`. -/
+theorem odd_central_impossible (P Q R : Nat) (hP : P % 2 = 1) (hQ : 2 ≤ Q)
+    (u : Nat → Nat → Nat)
+    (add0 : ∀ j, (u 0 j).gcd (Q + P*j - 2) = 1 ∧
+      u 1 j = u 0 j + (Q + P*j - 2) + R)
+    (add1 : ∀ j, (u 1 j).gcd (Q + P*j - 1) = 1 ∧
+      u 2 j = u 1 j + (Q + P*j - 1) + R)
+    (central : ∀ j, u 3 j = u 2 j / (u 2 j).gcd (Q + P*j))
+    (add3 : ∀ j, (u 3 j).gcd (Q + P*j + 1) = 1 ∧
+      u 4 j = u 3 j + (Q + P*j + 1) + R)
+    (add4 : ∀ j, (u 4 j).gcd (Q + P*j + 2) = 1)
+    (hcases : (∃ d, d % 2 = 1 ∧ ∀ j, (u 2 j).gcd (Q + P*j) = d) ∨
+      ∃ b, ∀ j, u 3 j = b) : False := by
+  have parities : (∃ j, (Q + P*j) % 2 = 0) ∧ (∃ j, (Q + P*j) % 2 = 1) := by
+    by_cases h : Q % 2 = 0
+    · exact ⟨⟨0, by simpa using h⟩, ⟨1, by simp only [Nat.mul_one]; omega⟩⟩
+    · exact ⟨⟨1, by simp only [Nat.mul_one]; omega⟩, ⟨0, by simp; omega⟩⟩
+  obtain ⟨⟨e, he⟩, ⟨o, ho⟩⟩ := parities
+  have he0 := odd_input (add0 e).1 (by omega)
+  have he2 : u 2 e % 2 = 0 := by
+    have ha := (add0 e).2
+    have hb := (add1 e).2
+    omega
+  have evenG := Nat.mod_eq_zero_of_dvd
+    (Nat.dvd_gcd (Nat.dvd_of_mod_eq_zero he2) (Nat.dvd_of_mod_eq_zero he))
+  rcases hcases with ⟨d,hd,hdiv⟩ | ⟨b,hb⟩
+  · rw [hdiv e] at evenG
+    omega
+  · have ho1 := odd_input (add1 o).1 (by omega)
+    have ho3 := odd_input (add3 o).1 (by omega)
+    have he4 := odd_input (add4 e) (by omega)
+    have oddG : (u 2 o).gcd (Q + P*o) % 2 = 1 := by
+      by_cases hg : (u 2 o).gcd (Q + P*o) % 2 = 0
+      · have hd := Nat.dvd_trans (Nat.dvd_of_mod_eq_zero hg) (Nat.gcd_dvd_right (u 2 o) (Q + P*o))
+        have := Nat.mod_eq_zero_of_dvd hd
+        omega
+      · omega
+    have mul : u 3 o * (u 2 o).gcd (Q + P*o) = u 2 o := by
+      rw [central o]
+      exact Nat.div_mul_cancel (Nat.gcd_dvd_left _ _)
+    have hm := congrArg (fun x : Nat => x % 2) mul
+    change (u 3 o * (u 2 o).gcd (Q + P*o)) % 2 = u 2 o % 2 at hm
+    rw [Nat.mul_mod, oddG, Nat.mul_one, Nat.mod_mod] at hm
+    have h1 := (add1 o).2
+    have h3 := (add3 e).2
+    have hbO := hb o
+    have hbE := hb e
+    omega
+
+end GcdRecurrencePeriods
+
+namespace GcdRecurrencePeriods
+
+/-- Independently of the middle policy, two additions before an even occurrence
+of its modulus force an even gcd there. Hence the stabilized middle policy divides. -/
+theorem exists_even_central_gcd {P Q R : Nat} (hP : P % 2 = 1) (hQ : 2 ≤ Q)
+    (u : Nat → Nat → Nat)
+    (add0 : ∀ j, (u 0 j).gcd (Q + P*j - 2) = 1 ∧
+      u 1 j = u 0 j + (Q + P*j - 2) + R)
+    (add1 : ∀ j, u 2 j = u 1 j + (Q + P*j - 1) + R) :
+    ∃ j, (u 2 j).gcd (Q + P*j) % 2 = 0 := by
+  have ex : ∃ j, (Q + P*j) % 2 = 0 := by
+    by_cases h : Q % 2 = 0
+    · exact ⟨0, by simpa using h⟩
+    · exact ⟨1, by simp only [Nat.mul_one]; omega⟩
+  obtain ⟨j,hj⟩ := ex
+  have hq : (Q + P*j - 2) % 2 = 0 := by omega
+  have hc := (add0 j).1
+  have ha := (add0 j).2
+  have hb := add1 j
+  have hi : u 0 j % 2 = 1 := by
+    by_cases h : u 0 j % 2 = 0
+    · have hdiv := Nat.mod_eq_zero_of_dvd
+        (Nat.dvd_gcd (Nat.dvd_of_mod_eq_zero h) (Nat.dvd_of_mod_eq_zero hq))
+      omega
+    · omega
+  exact ⟨j,Nat.mod_eq_zero_of_dvd (Nat.dvd_gcd
+    (Nat.dvd_of_mod_eq_zero (by omega : u 2 j % 2 = 0)) (Nat.dvd_of_mod_eq_zero hj))⟩
+
+end GcdRecurrencePeriods
+
+namespace GcdRecurrencePeriods
+
+private theorem odd_common_divisor_of_two {d P : Nat} (hd : d ∣ 2) (hp : d ∣ P)
+    (hP : P % 2 = 1) : d = 1 := by
+  have hl := Nat.le_of_dvd (by decide : 0 < 2) hd
+  have hn : d ≠ 0 := by intro h; simp [h] at hd
+  have ht : d ≠ 2 := by
+    intro h
+    rw [h] at hp
+    have := Nat.mod_eq_zero_of_dvd hp
+    omega
+  omega
+
+/-- Choose four coprime neighbors of the same multiple of the odd period. -/
+theorem odd_four_neighbors (P Q : Nat) (hP : P % 2 = 1) :
+    ∃ i : Nat, P ∣ Q+i+2 ∧
+      (Q+i).gcd P = 1 ∧ (Q+i+1).gcd P = 1 ∧
+      (Q+i+3).gcd P = 1 ∧ (Q+i+4).gcd P = 1 := by
+  let i := P*(Q+2) - (Q+2)
+  have hpos : 0 < P := by omega
+  have hbig := Nat.le_mul_of_pos_left (Q+2) hpos
+  have hcentre : Q+i+2 = P*(Q+2) := by dsimp [i]; omega
+  have hp : P ∣ Q+i+2 := ⟨Q+2,hcentre⟩
+  have common (k : Nat) : (Q+i+k).gcd P ∣ Q+i+2 :=
+    Nat.dvd_trans (Nat.gcd_dvd_right _ _) hp
+  refine ⟨i,hp,?_,?_,?_,?_⟩
+  · apply odd_common_divisor_of_two (P := P) _ (Nat.gcd_dvd_right _ _) hP
+    have hd := Nat.dvd_sub (Nat.dvd_trans (Nat.gcd_dvd_right (Q+i) P) hp) (Nat.gcd_dvd_left (Q+i) P)
+    simpa using hd
+  · apply Nat.dvd_one.mp
+    have hd := Nat.dvd_sub (common 1) (Nat.gcd_dvd_left (Q+i+1) P)
+    simpa only [show Q+i+2-(Q+i+1)=1 by omega] using hd
+  · apply Nat.dvd_one.mp
+    have hd := Nat.dvd_sub (Nat.gcd_dvd_left (Q+i+3) P) (common 3)
+    simpa only [show Q+i+3-(Q+i+2)=1 by omega] using hd
+  · apply odd_common_divisor_of_two (P := P) _ (Nat.gcd_dvd_right _ _) hP
+    have hd := Nat.dvd_sub (Nat.gcd_dvd_left (Q+i+4) P) (common 4)
+    simpa only [show Q+i+4-(Q+i+2)=2 by omega] using hd
+
+end GcdRecurrencePeriods
+
+namespace GcdRecurrencePeriods
+
+private structure OddPhases (R P Q : ℕ) where
+  a : ℕ → ℕ
+  s : ℕ → ℕ
+  pos : ∀ i, 0 < a i
+  period : ∀ i, s (i + P) = s i
+  step_eq : ∀ i j, a (i + 1) + s (i + 1) * j =
+    step R (Q + i + P * j) (a i + s i * j)
+  fixed : ∀ i, (∀ j, (a i + s i * j).gcd (Q + i + P * j) = 1) ∨
+    ∀ j, (a i + s i * j).gcd (Q + i + P * j) ≠ 1
+
+private def OddPhases.adds {R P Q : ℕ} (C : OddPhases R P Q) (i : ℕ) : Prop :=
+  ∀ j, (C.a i + C.s i * j).gcd (Q + i + P * j) = 1
+
+private def OddPhases.resets {R P Q : ℕ} (C : OddPhases R P Q) (i : ℕ) : Prop :=
+  0 < C.s i ∧ C.s (i + 1) = 0
+
+private theorem OddPhases.add_eq {R P Q : ℕ} (C : OddPhases R P Q) {i : ℕ}
+    (hi : C.adds i) (j : ℕ) : C.a (i + 1) + C.s (i + 1) * j =
+      (C.a i + C.s i * j) + (Q + i + P * j) + R := by
+  simpa only [step, if_pos (hi j)] using C.step_eq i j
+
+private theorem OddPhases.add_coeff {R P Q : ℕ} (C : OddPhases R P Q) {i : ℕ}
+    (hi : C.adds i) : C.a (i + 1) = C.a i + Q + i + R ∧
+      C.s (i + 1) = C.s i + P := by
+  have h₀ := C.add_eq hi 0
+  have h₁ := C.add_eq hi 1
+  simp only [mul_zero, mul_one, add_zero] at h₀ h₁
+  omega
+
+private theorem OddPhases.div_eq {R P Q : ℕ} (C : OddPhases R P Q) {i : ℕ}
+    (hi : ¬ C.adds i) (j : ℕ) :
+    let g := (C.a i + C.s i * j).gcd (Q + i + P * j)
+    g ≠ 1 ∧ C.a (i + 1) + C.s (i + 1) * j = (C.a i + C.s i * j) / g := by
+  have hn := (C.fixed i).resolve_left hi j
+  exact ⟨hn, by simpa only [step, if_neg hn] using C.step_eq i j⟩
+
+private theorem OddPhases.constant_divisor {R P Q : ℕ} (C : OddPhases R P Q) {i : ℕ}
+    (hi : ¬ C.adds i) (hn : ¬ C.resets i) :
+    ∃ d : ℕ, 2 ≤ d ∧ d ∣ Q + i ∧ d ∣ P ∧ C.s i = C.s (i + 1) * d ∧
+      ∀ j, (C.a i + C.s i * j).gcd (Q + i + P * j) = d := by
+  let g (j : ℕ) := (C.a i + C.s i * j).gcd (Q + i + P * j)
+  have hmul (j : ℕ) : g j * (C.a (i + 1) + C.s (i + 1) * j) =
+      C.a i + C.s i * j := by
+    rw [(C.div_eq hi j).2]
+    exact Nat.mul_div_cancel' (Nat.gcd_dvd_left _ _)
+  have he : ∃ d, C.s i = C.s (i + 1) * d ∧ ∀ j, g j = d := by
+    by_cases ht : 0 < C.s (i + 1)
+    · obtain ⟨d, ha, hs⟩ := affine_dvd_affine (C.pos (i + 1)) ht
+        (b := C.a i) (t := C.s i) (fun j => ⟨g j, by simpa [Nat.mul_comm] using (hmul j).symm⟩)
+      refine ⟨d, hs, fun j => ?_⟩
+      apply Nat.eq_of_mul_eq_mul_right (show 0 < C.a (i + 1) + C.s (i + 1) * j by
+        have := C.pos (i + 1); positivity)
+      calc
+        _ = C.a i + C.s i * j := hmul j
+        _ = _ := by rw [ha, hs]; ring
+    · have htz : C.s (i + 1) = 0 := by omega
+      have hsz : C.s i = 0 := by by_contra h; exact hn ⟨by omega, htz⟩
+      refine ⟨g 0, by simp only [htz, hsz, zero_mul], fun j => ?_⟩
+      apply Nat.eq_of_mul_eq_mul_right (C.pos (i + 1))
+      simpa only [htz, hsz, zero_mul, add_zero, (show g 0 * C.a (i + 1) = C.a i by
+        simpa [htz, hsz] using hmul 0)] using hmul j
+  obtain ⟨d, hs, hd⟩ := he
+  have hdiv (j : ℕ) : d ∣ Q + i + P * j := by rw [← hd j]; exact Nat.gcd_dvd_right _ _
+  have hq : d ∣ Q + i := by simpa using hdiv 0
+  have hp : d ∣ P := by simpa using Nat.dvd_sub (show d ∣ Q + i + P by simpa using hdiv 1) hq
+  have hpos : 0 < g 0 := Nat.gcd_pos_of_pos_left _ (by simpa using C.pos i)
+  have hne : g 0 ≠ 1 := (C.div_eq hi 0).1
+  rw [hd] at hpos hne
+  exact ⟨d, by omega, hq, hp, hs, hd⟩
+
+private theorem OddPhases.coprime_reset_shape {R P Q : ℕ} (C : OddPhases R P Q)
+    {i : ℕ} (hP : 0 < P) (hc : Nat.Coprime (Q + i) P) (hr : C.resets i) :
+    C.s i = C.a (i + 1) * P ∧ C.a i = C.a (i + 1) * (Q + i) := by
+  have hn : ¬ C.adds i := fun hi => by
+    have h := (C.add_coeff hi).2
+    have hz := hr.2
+    omega
+  let b := C.a (i + 1)
+  let g (j : ℕ) := (C.a i + C.s i * j).gcd (Q + i + P * j)
+  have hb : 0 < b := C.pos _
+  have h (j : ℕ) : b * g j = C.a i + C.s i * j := by
+    have he := (C.div_eq hn j).2
+    simp only [hr.2, zero_mul, add_zero] at he
+    change b = (C.a i + C.s i * j) / g j at he
+    rw [he, Nat.mul_comm]
+    exact Nat.mul_div_cancel' (Nat.gcd_dvd_left _ _)
+  have ha : C.a i = b * g 0 := by simpa using (h 0).symm
+  have h₁ : b * g 1 = b * g 0 + C.s i := by simpa [ha] using h 1
+  let t := g 1 - g 0
+  have ht : C.s i = b * t := by
+    dsimp [t]
+    rw [Nat.mul_sub_left_distrib, h₁, Nat.add_sub_cancel_left]
+  have htpos : 0 < t := by
+    by_contra! htz
+    have : t = 0 := by omega
+    simp only [this, mul_zero] at ht
+    exact (Nat.ne_of_gt hr.1) ht
+  have hg (j : ℕ) : g j = g 0 + t * j := by
+    apply Nat.eq_of_mul_eq_mul_left hb
+    rw [h j, ha, ht]
+    ring
+  have hg₀ : 0 < g 0 := Nat.gcd_pos_of_pos_left _ (by simpa using C.pos i)
+  obtain ⟨d, hd₀, hd₁⟩ := affine_dvd_affine hg₀ htpos
+    (b := Q + i) (t := P) (fun j => by rw [← hg j]; exact Nat.gcd_dvd_right _ _)
+  have hd : d ∣ (Q + i).gcd P := Nat.dvd_gcd ⟨g 0, by simpa [Nat.mul_comm] using hd₀⟩
+    ⟨t, by simpa [Nat.mul_comm] using hd₁⟩
+  change (Q + i).gcd P = 1 at hc
+  rw [hc] at hd
+  have hd' := Nat.dvd_one.mp hd
+  simp only [hd', mul_one] at hd₀ hd₁
+  exact ⟨ht.trans (congrArg (b * ·) hd₁.symm), ha.trans (congrArg (b * ·) hd₀.symm)⟩
+
+private theorem OddPhases.no_three_adds {R P Q : ℕ} (C : OddPhases R P Q)
+    (hP : P % 2 = 1) {i : ℕ} (h₀ : C.adds i) (h₁ : C.adds (i + 1))
+    (h₂ : C.adds (i + 2)) : False := by
+  let j := (Q + i) % 2
+  have hj : (Q + i + P * j) % 2 = 0 := by
+    dsimp [j]
+    rcases Nat.mod_two_eq_zero_or_one (Q + i) with h | h <;> simp only [h, mul_zero, mul_one] <;> omega
+  have hodd : (C.a i + C.s i * j) % 2 = 1 := by
+    by_contra h
+    have hd := Nat.dvd_gcd (Nat.dvd_iff_mod_eq_zero.mpr (by omega : (C.a i + C.s i * j) % 2 = 0))
+      (Nat.dvd_iff_mod_eq_zero.mpr hj)
+    rw [h₀ j] at hd
+    norm_num at hd
+  have ha₀ := C.add_eq h₀ j
+  have ha₁ := C.add_eq h₁ j
+  rw [show i + 1 + 1 = i + 2 by omega] at ha₁
+  have heven : (C.a (i + 2) + C.s (i + 2) * j) % 2 = 0 := by
+    omega
+  have hd := Nat.dvd_gcd (Nat.dvd_iff_mod_eq_zero.mpr heven)
+    (Nat.dvd_iff_mod_eq_zero.mpr (show (Q + (i + 2) + P * j) % 2 = 0 by omega))
+  rw [h₂ j] at hd
+  norm_num at hd
+
+private theorem OddPhases.reset_tail {R P Q : ℕ} (C : OddPhases R P Q)
+    (hP : P % 2 = 1) {m n : ℕ} (hmn : m ≤ n) (hm : C.s m = 0)
+    (hn : ∀ i, m ≤ i → i < n → ¬ C.resets i) :
+    ∃ L v c : ℕ, L ≤ 2 ∧ v < P ∧ 0 < c ∧ C.s n = v + L * P ∧
+      2 * C.a n + L * (L + 1) = 2 * c + 2 * L * (Q + n + R) ∧
+      (∀ k < L, C.adds (n - 1 - k)) ∧ L ≤ n - m := by
+  induction n, hmn using Nat.le_induction with
+  | base => exact ⟨0, 0, C.a m, by omega, by omega, C.pos m, by simp [hm], by simp, by omega, by omega⟩
+  | succ n hmn ih =>
+    obtain ⟨L, v, c, hL, hv, hc, hs, ha, hadd, hmL⟩ := ih (fun i hi hj => hn i hi (by omega))
+    by_cases h : C.adds n
+    · have hL' : L < 2 := by
+        by_contra! ht
+        have hL₂ : L = 2 := by omega
+        have hOne := hadd 0 (by omega)
+        have hTwo := hadd 1 (by omega)
+        have hn₂ : 2 ≤ n := by omega
+        have h0 : C.adds (n - 2) := by convert hTwo using 1; omega
+        have h1 : C.adds (n - 2 + 1) := by convert hOne using 1; omega
+        exact C.no_three_adds hP h0 h1 (by simpa [show n - 2 + 2 = n by omega] using h)
+      have hCoef := C.add_coeff h
+      refine ⟨L + 1, v, c, by omega, hv, hc, ?_, ?_, ?_, by omega⟩
+      · rw [hCoef.2, hs]; ring
+      · rw [hCoef.1]
+        nlinarith only [ha]
+      · intro k hk
+        cases k with
+        | zero => simpa using h
+        | succ k =>
+          simpa only [show n + 1 - 1 - (k + 1) = n - 1 - k by omega] using (hadd k (by omega))
+    · obtain ⟨d, h2d, _, hd, hDiv, _⟩ := C.constant_divisor h (hn n hmn (by omega))
+      have hodd : d % 2 = 1 := by
+        by_contra h
+        have hp := dvd_trans (Nat.dvd_iff_mod_eq_zero.mpr (by omega : d % 2 = 0)) hd
+        have hp' := Nat.dvd_iff_mod_eq_zero.mp hp
+        omega
+      have h3d : 3 ≤ d := by omega
+      refine ⟨0, C.s (n + 1), C.a (n + 1), by omega, ?_, C.pos _, by simp, by simp, by omega, by omega⟩
+      have hslt : C.s n < 3 * P := by have := Nat.mul_le_mul_right P hL; omega
+      by_contra! hp
+      have hle := Nat.mul_le_mul hp h3d
+      rw [← hDiv] at hle
+      omega
+
+private theorem OddPhases.not_coprime_reset {R P Q : ℕ} (C : OddPhases R P Q)
+    (hR : 4 ≤ R) (hP : P % 2 = 1) {i : ℕ} (hc : Nat.Coprime (Q + i) P) :
+    ¬ C.resets i := by
+  classical
+  intro hr
+  let n := i + P
+  have hrn : C.resets n := by
+    constructor
+    · exact (C.period i).symm ▸ hr.1
+    · rw [show n + 1 = i + 1 + P by dsimp [n]; omega, C.period]
+      exact hr.2
+  have hcn : Nat.Coprime (Q + n) P := by
+    change (Q + (i + P)).gcd P = 1
+    simpa [← Nat.add_assoc] using (show (Q + i).gcd P = 1 from hc)
+  have ex : ∃ d : ℕ, 0 < d ∧ d ≤ n ∧ C.resets (n - d) := by
+    exact ⟨P, by omega, by dsimp [n]; omega, by simpa [n] using hr⟩
+  let d := Nat.find ex
+  have hd : 0 < d ∧ d ≤ n ∧ C.resets (n - d) := Nat.find_spec ex
+  let m := n - d + 1
+  have hmn : m ≤ n := by dsimp [m]; omega
+  have hlast (k : ℕ) (hk : m ≤ k) (hkn : k < n) : ¬ C.resets k := by
+    intro hkReset
+    have hkd : n - k < d := by dsimp [m] at hk; omega
+    apply (Nat.find_min ex (show n - k < Nat.find ex from hkd))
+    exact ⟨by omega, by omega, by simpa [show n - (n - k) = k by omega] using hkReset⟩
+  obtain ⟨L, v, c, hL, hv, hcp, hs, ha, _, _⟩ :=
+    C.reset_tail hP hmn hd.2.2.2 hlast
+  have shape := C.coprime_reset_shape (by omega) hcn hrn
+  have hdiv : P ∣ v + L * P := by
+    rw [← hs, shape.1]
+    exact dvd_mul_left _ _
+  have hvd : P ∣ v := by simpa using Nat.dvd_sub hdiv (dvd_mul_left P L)
+  have hvz : v = 0 := Nat.eq_zero_of_dvd_of_lt hvd hv
+  have hbL : C.a (n + 1) = L := Nat.eq_of_mul_eq_mul_right (by omega : 0 < P)
+    (shape.1.symm.trans (by simpa [hvz] using hs))
+  have hLpos : 0 < L := by
+    by_contra! h
+    have hz : L = 0 := by omega
+    have hsn := hrn.1
+    simp only [hz, hvz, zero_mul, zero_add] at hs
+    omega
+  rw [shape.2, hbL] at ha
+  rcases (show L = 1 ∨ L = 2 by omega) with rfl | rfl <;> omega
+
+private theorem OddPhases.coprime_adds {R P Q : ℕ} (C : OddPhases R P Q)
+    (hR : 4 ≤ R) (hP : P % 2 = 1) {i : ℕ} (hc : Nat.Coprime (Q + i) P) : C.adds i := by
+  by_contra hn
+  obtain ⟨d, h2d, hdq, hdp, _, _⟩ := C.constant_divisor hn (C.not_coprime_reset hR hP hc)
+  have hd := Nat.dvd_gcd hdq hdp
+  change (Q + i).gcd P = 1 at hc
+  rw [hc] at hd
+  have := Nat.dvd_one.mp hd
+  omega
+
+end GcdRecurrencePeriods
+
+-- Append after OddCore in the same file. Import OddParityBridge and OddWindow above.
+namespace GcdRecurrencePeriods
+
+private theorem OddPhases.impossible {R P Q : ℕ} (C : OddPhases R P Q)
+    (hR : 4 ≤ R) (hP : P % 2 = 1) : False := by
+  obtain ⟨i,_,h₀,h₁,h₃,h₄⟩ := odd_four_neighbors P Q hP
+  let q := Q+i+2
+  let u (k j : ℕ) := C.a (i+k) + C.s (i+k)*j
+  have policy (k : ℕ) (hk : (Q+i+k).gcd P = 1) : C.adds (i+k) := by
+    apply C.coprime_adds hR hP
+    simpa only [Nat.add_assoc] using hk
+  have additions (k : ℕ) (hk : (Q+i+k).gcd P = 1) (j : ℕ) :
+      (u k j).gcd (Q+i+k+P*j) = 1 ∧ u (k+1) j = u k j + (Q+i+k+P*j) + R := by
+    have h := policy k hk
+    simpa only [u, Nat.add_assoc] using And.intro (h j) (C.add_eq h j)
+  have a0 (j : ℕ) : (u 0 j).gcd (q+P*j-2) = 1 ∧ u 1 j = u 0 j + (q+P*j-2) + R := by
+    rw [show q+P*j-2 = Q+i+0+P*j by dsimp [q]; omega]
+    exact additions 0 h₀ j
+  have a1 (j : ℕ) : (u 1 j).gcd (q+P*j-1) = 1 ∧ u 2 j = u 1 j + (q+P*j-1) + R := by
+    rw [show q+P*j-1 = Q+i+1+P*j by dsimp [q]; omega]
+    exact additions 1 h₁ j
+  have a3 (j : ℕ) : (u 3 j).gcd (q+P*j+1) = 1 ∧ u 4 j = u 3 j + (q+P*j+1) + R := by
+    rw [show q+P*j+1 = Q+i+3+P*j by dsimp [q]; omega]
+    exact additions 3 h₃ j
+  have a4 (j : ℕ) : (u 4 j).gcd (q+P*j+2) = 1 := by
+    rw [show q+P*j+2 = Q+i+4+P*j by dsimp [q]; omega]
+    exact (additions 4 h₄ j).1
+  have hq : 2 ≤ q := by dsimp [q]; omega
+  obtain ⟨j,hj⟩ := exists_even_central_gcd hP hq u a0 (fun j => (a1 j).2)
+  have notadd : ¬ C.adds (i+2) := by
+    intro h
+    have hh := h j
+    change (C.a (i+2)+C.s (i+2)*j).gcd (Q+(i+2)+P*j) = 1 at hh
+    change (C.a (i+2)+C.s (i+2)*j).gcd (Q+i+2+P*j) % 2 = 0 at hj
+    rw [← Nat.add_assoc Q i 2] at hh
+    omega
+  have hcentre (j : ℕ) : u 3 j = u 2 j / (u 2 j).gcd (q+P*j) := by
+    simpa only [u,q,Nat.add_assoc] using (C.div_eq notadd j).2
+  apply odd_central_impossible P q R hP hq u a0 a1 hcentre a3 a4
+  by_cases reset : C.resets (i+2)
+  · exact Or.inr ⟨C.a (i+3), fun j => by simp [u, show C.s (i+3) = 0 from reset.2]⟩
+  · obtain ⟨d,_,_,hp,_,hg⟩ := C.constant_divisor notadd reset
+    have hodd : d % 2 = 1 := by
+      by_cases he : d % 2 = 0
+      · have := Nat.mod_eq_zero_of_dvd (Nat.dvd_trans (Nat.dvd_of_mod_eq_zero he) hp)
+        omega
+      · omega
+    exact Or.inl ⟨d,hodd,fun j => by simpa only [u,q,Nat.add_assoc] using hg j⟩
+
+end GcdRecurrencePeriods
+
+namespace GcdRecurrencePeriods
+
+/-- Positive trajectories of A262922 with parameter at least four have no eventual
+affine period of odd length. -/
+theorem no_eventual_odd_period (R P : ℕ) (hR : 4 ≤ R) (hP : P % 2 = 1)
+    (u : ℕ → ℕ) (hu : 0 < u 0)
+    (hrec : ∀ n : ℕ,
+      u (n + 1) = if (u n).gcd (n + 2) = 1 then u n + (n + 2) + R
+        else u n / (u n).gcd (n + 2)) :
+    ¬ ∃ N : ℕ, ∀ n ≥ N, u (n + 2 * P) + u n = 2 * u (n + P) := by
+  intro ⟨N, hN⟩
+  obtain ⟨Q, a, s, _, hpos, _, hperiod, hstep, hfixed⟩ :=
+    uniform_affine_phases R P (by omega) u hu hrec hN
+  let C : OddPhases R P Q :=
+    ⟨a, s, hpos, hperiod, hstep, hfixed⟩
+  exact C.impossible hR hP
+
+/-- Any positive eventual affine period in A262922 is even and at least four. -/
+theorem eventual_period_even_and_ge_four (R P : ℕ) (hR : 4 ≤ R) (hP : 0 < P)
+    (u : ℕ → ℕ) (hu : 0 < u 0)
+    (hrec : ∀ n : ℕ,
+      u (n + 1) = if (u n).gcd (n + 2) = 1 then u n + (n + 2) + R
+        else u n / (u n).gcd (n + 2))
+    (hperiod : ∃ N : ℕ, ∀ n ≥ N, u (n + 2 * P) + u n = 2 * u (n + P)) :
+    P % 2 = 0 ∧ 4 ≤ P := by
+  have heven : P % 2 = 0 := by
+    by_contra h
+    exact no_eventual_odd_period R P hR (by omega) u hu hrec hperiod
+  refine ⟨heven, ?_⟩
+  by_contra! h
+  have heq : P = 2 := by omega
+  subst P
+  exact no_eventual_period_two R hR u hu hrec hperiod
+
+end GcdRecurrencePeriods
