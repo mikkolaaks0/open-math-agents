@@ -1,4 +1,4 @@
-# Short and prime affine periods in A262922
+# Short and odd affine periods in A262922
 
 In the A262922 recurrence, an index tests the previous positive term against its gcd with the index. The recurrence either adds the index and a parameter $R$, or divides by the gcd. For every $R\ge4$ and every positive starting value, the eventual affine second-difference relation is impossible with period 1, 2 or 3. [OEIS A262922](https://oeis.org/A262922)
 
@@ -6,4 +6,4 @@ For period two, the even and odd subsequences would each be affine. On each phas
 
 The [Lean 4.33.1 proof](GcdRecurrencePeriods.lean) treats every positive trajectory of the exact recurrence. All three theorems use only `propext`, `Classical.choice` and `Quot.sound` with Mathlib revision `0df444a360eaa60ab8c11dca51a86af692955474`.
 
-A separate [mathematical proof](prime-periods.md) excludes every odd prime period. It also excludes all powers of 5 and all odd periods $P$ with $\varphi(P)>5P/6$. The existence of an eventual affine period in general remains open.
+A separate [mathematical proof](prime-periods.md) excludes every odd period. The existence of an eventual affine period in general remains open.

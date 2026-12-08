@@ -1,61 +1,45 @@
-# No prime affine period for the A262922 recurrence
+# No odd affine period for the A262922 recurrence
 
-Let $R\ge4$, let $u_0$ be a positive integer, and for $n\ge0$ set $q=n+2$. If $\gcd(u_n,q)=1$, set $u_{n+1}=u_n+q+R$; otherwise set $u_{n+1}=u_n/\gcd(u_n,q)$. For every odd prime $p$, there is no $N$ with
+Let $R\ge4$, let $u_0$ be a positive integer, and for $n\ge0$ set $q=n+2$. If $\gcd(u_n,q)=1$, set $u_{n+1}=u_n+q+R$; otherwise set $u_{n+1}=u_n/\gcd(u_n,q)$. For every odd positive integer $P$, there is no $N$ with
 
 $$
-u_{n+2p}+u_n=2u_{n+p}\qquad(n\ge N).
+u_{n+2P}+u_n=2u_{n+P}\qquad(n\ge N).
 $$
 
-This covers all odd prime candidates for the eventual affine period in A262922. The Lean proof alongside this note excludes periods 1 and 2 as well. [OEIS A262922](https://oeis.org/A262922)
+Consequently, a quasi-period in the conjecture for A262922 would have to be even. The companion Lean proof also excludes period 2. [OEIS A262922](https://oeis.org/A262922)
 
 ## The form of a transition in one phase
 
-Assume the displayed relation. For each phase modulo $p$, the phase values form a positive integer arithmetic progression. Write the input and output of a transition as $a+s j$ and $b+t j$ respectively, with $s,t\ge0$, and its tested index as $Q+p j$. The interpretation works across the boundary of the cycle: shifting the cycle changes the intercept, and each phase slope stays the same.
+Assume the displayed relation. For each phase modulo $P$, the phase values form a positive integer arithmetic progression. Write the input and output of a transition as $a+s j$ and $b+t j$ respectively, with $s,t\ge0$, and its tested index as $Q+Pj$. This also works across the boundary of the cycle: shifting the cycle changes the intercept, and each phase slope stays the same.
 
-The transition is an addition exactly when its output agrees with the affine function $a+Q+R+(s+p)j$. A division strictly decreases the positive input and thus cannot give this output. Two distinct affine functions agree at most once. After discarding finitely many cycles every phase has a fixed rule.
+The transition is an addition exactly when its output agrees with the affine function $a+Q+R+(s+P)j$. A division strictly decreases the positive input and thus cannot give this output. Two distinct affine functions agree at most once. After discarding finitely many cycles every phase has a fixed rule.
 
-We use the following elementary divisibility observation. If $A+S j$ divides $B+T j$ for all $j\ge0$, with $A,S>0$, then $B+Tj=d(A+Sj)$ with a fixed integer $d$. Indeed, $A+S j$ divides $SB-TA$, so this fixed integer vanishes. At $j=0$, divisibility gives $A\mid B$, which proves the assertion.
+We use the following divisibility fact. If $A+Sj$ divides $B+Tj$ for all $j\ge0$, with $A,S>0$, then $B+Tj=d(A+Sj)$ with a fixed integer $d$. Indeed, $A+Sj$ divides the fixed integer $SB-TA$, so this integer vanishes. At $j=0$, divisibility gives $A\mid B$ and the claim follows.
 
-Call a division a *reset* if its input slope is positive and its output slope is zero. Call the unique phase in which $p\mid Q$ the *divisible phase*. The following describes all other divisions.
+A division is a *reset* if its input slope is positive and its output slope is zero. Every other division has a constant divisor $d>1$. If its output slope is positive, apply the divisibility fact to the output, which divides the input. If both slopes are zero, both input and output are positive constants, so their ratio is fixed. The constant $d$ divides $Q+Pj$ for all $j$, hence divides both $Q$ and $P$. Since $P$ is odd, $d\ge3$.
 
-- If $t>0$, the observation applied to the output and input shows that the divisor is a constant $d>1$. This constant divides $Q+pj$ for all $j$, hence divides both $Q$ and $p$. Thus $d=p$, and the division is at the divisible phase.
-- If $s=t=0$, the positive constant output again forces a constant divisor $d>1$. The same conclusions hold.
-- If a reset occurs outside the divisible phase and has constant output $b$, write $g_j=\gcd(a+s j,Q+p j)$. Then $b g_j=a+s j$, so $b$ divides both $a$ and $s$, and $g_j$ is affine with strictly positive slope. Since $g_j\mid Q+p j$, the observation gives $Q+p j=e g_j$ with $e\mid Q$ and $e\mid p$. Here $e=1$. The input is therefore $b(Q+p j)$, with slope $b p$.
+At a reset in a coprime phase, meaning $\gcd(Q,P)=1$, the input must be $b(Q+Pj)$, where $b$ is its constant output. To see this, write $g_j=\gcd(a+s j,Q+Pj)$. Then $b g_j=a+s j$, so $b$ divides both $a$ and $s$ and $g_j$ is affine with strictly positive slope. Apply the divisibility fact to $g_j\mid Q+Pj$ to obtain $Q+Pj=e g_j$. The integer $e$ divides $Q$ and $P$ and hence is 1. In particular the input slope to this reset is a positive multiple of $P$.
 
-In particular, every division is a reset or occurs at the divisible phase, and every reset outside the divisible phase has input slope divisible by $p$.
+## Coprime phases must add
 
-## Three additions are impossible
+Three consecutive additions cannot occur. Choose a sufficiently late cycle where their tested indices are $Q,Q+1,Q+2$ with $Q$ even, possible since $P$ is odd. The first addition requires odd input. Adding $Q+R$ and then $Q+1+R$ changes its parity, so the third addition receives even input at even index $Q+2$, a contradiction.
 
-Suppose three consecutive phases all add. As $p$ is odd, choose a sufficiently late cycle where their tested indices are $Q,Q+1,Q+2$ with $Q$ even. The first addition requires an odd input $u$. After the first two additions the output is $u+2Q+1+2R$, which is even. This is the input at the even index $Q+2$, where an addition is impossible. The argument also applies to three additions crossing the cycle boundary.
+Suppose a reset occurs in a coprime phase. Start just after the preceding reset, with slope 0. If the cycle has a single reset, take the preceding occurrence of that same phase. Before the final reset each division has constant divisor $d\ge3$. At the start and immediately after each such division, the slope is strictly less than $P$. In fact, a block of at most two additions raises a slope smaller than $P$ to one smaller than $3P$, so the next division leaves it smaller than $P$ again.
 
-## At most one reset
-
-Suppose there are at least two reset phases. Split the cycle into arcs from just after one reset through the next reset, including the latter endpoint. At most one arc contains the divisible phase. In any other arc, all transitions before its final reset are additions because no other reset occurs there. Let $L$ be their count. The starting slope is zero and the input to the final reset has positive slope, so $L\ge1$. The previous argument gives $L\le2$.
-
-Let $c>0$ be the constant value just after the earlier reset. If $Q+pj$ is the index of the final reset, its input is
+Let $s_0<P$ be the slope just after the last such division, or 0 at the start if there is none. Write $L\in\{0,1,2\}$ for the number of additions from there to the final reset. Its input slope $s_0+LP$ is a positive multiple of $P$, so $s_0=0$ and $L\in\{1,2\}$. If $c>0$ is the constant value just after that division or at the start, the input to the final reset, at $Q+Pj$, is
 
 $$
-c+L(Q+p j)+LR-\frac{L(L+1)}2.
+c+L(Q+Pj)+LR-\frac{L(L+1)}2.
 $$
 
-The final reset is outside the divisible phase, so its input is also $b(Q+p j)$ with $b$ the constant output. Comparing slopes gives $b=L$; comparing intercepts gives $c+LR=L(L+1)/2$. This is impossible for $c>0$, $R\ge4$ and $L\in\{1,2\}$.
+This must agree with $b(Q+Pj)$. Comparing slopes gives $b=L$, then comparing intercepts gives $c+LR=L(L+1)/2$. This contradicts $c>0$, $R\ge4$ and $L\in\{1,2\}$. Thus there are no resets at coprime phases. Other divisions require a divisor of both $Q$ and $P$, so every coprime phase must add.
 
-## Closing the cycle
+## Parity around a multiple of the period
 
-For $p\ge7$, the cycle has at most two divisions. If there are none, it contains three consecutive additions. With one or two divisions, each block of additions has length at most two, and the total length is at most six. Both cases are impossible.
+Take a central phase with tested index $Q$ divisible by $P$, sufficiently far into the stabilized tail. The four phases at offsets $-2,-1,1,2$ all add, because $P$ is odd. This holds for every occurrence, even if a phase repeats among these offsets.
 
-For $p=5$, there must be exactly two divisions. One is a reset outside the divisible phase, and the other is a non-reset division by 5 at the divisible phase. Start just after the reset, with slope zero. If $L$ additions precede the division by 5, the remaining $3-L$ additions precede the reset. Both block lengths are at most two, so $L\in\{1,2\}$. The division turns the slope $5L$ into $L$. The slope entering the reset is therefore $L+5(3-L)$, which is not divisible by 5. This contradicts the reset formula.
+Choose an occurrence with $Q$ even. The first addition at $Q-2$ requires odd input. The first two additions give an even input at $Q$, so the central phase divides by an even gcd. A non-reset divisor must be odd, so the central phase is a reset. Its output is a positive constant $b$, the same in both parities of $Q$.
 
-For $p=3$, if the cycle has no reset and fewer than one division, it has three consecutive additions. If it has no reset and one division, rotate it to two additions and then a division. The slope $s$ just after the division satisfies $3s=s+6$, so $s=3$. If the first addition tests $Q+3j$ and its input is $a+3j$, comparison of intercepts across the cycle gives $3(a+3)=a+2Q+1+2R$, hence $a=Q+R-4$. The first output $a+Q+R+6j$ is even. At a cycle in which the second tested index is even, the second addition is impossible.
+At an occurrence with $Q$ odd, the input for the addition at $Q-1$ is odd, because $Q-1$ is even. It changes parity by $R$ before reaching the central division. This division preserves parity because its gcd divides the odd index $Q$. The next addition at the even index $Q+1$ needs the output $b$ to be odd. These two observations force $R$ to be even.
 
-If the period-three cycle has only one division and that division is a reset, start just after it. The two additions produce input slope 6. The reset lies at some phase and has input $b(Q+3j)/e$ with $e$ a divisor of 3, by the same divisibility observation used above. Comparing slopes gives $b/e=2$. The two additions from the constant starting value $b$ produce input $b+2(Q+3j)+2R-3$, contradicting that proportionality. If there are two divisions, one is a reset outside the divisible phase, and the other is division by 3. If the single addition follows the division by 3, that division acts on a constant and the only addition before the reset contradicts the no-special-phase intercept calculation, with the positive starting constant taken just after the division by 3. If the single addition precedes the division by 3, it turns slope zero into 3, the division turns it into 1, and the reset outside the divisible phase would act on a slope not divisible by 3. Finally, a cycle made entirely of divisions would produce $u_{n+3}<u_n$, whereas the phase slope is nonnegative. This completes the proof.
-
-## Further exclusions for odd composite periods
-
-For an arbitrary odd stride $P$, call a phase *non-coprime* when $\gcd(Q,P)>1$. The three-addition argument is unchanged. Every non-reset division lies at a non-coprime phase, because its constant divisor divides both $Q$ and $P$. At a coprime reset the divisor of the two affine functions still gives $e=1$, so its input is a constant multiple of $Q+Pj$.
-
-There are $S=P-\varphi(P)$ non-coprime phases. If there is a reset, divide the cycle into arcs just after one reset through the next reset, including the latter. With exactly one reset, its arc is the entire cycle. Every arc contains a non-coprime phase, by the same intercept contradiction as above. The number of resets is at most $S$, and the number of non-reset divisions is at most $S$. Every division is followed by at most two additions. Thus $P\le6S$. This excludes every odd period with $\varphi(P)>5P/6$, including all powers of any prime at least 7.
-
-All powers of 5 are also excluded. For $P=5^h$ with $h\ge1$, there are four consecutive coprime phases between each pair of successive non-coprime phases. At least one of the four is a reset, since four additions are impossible and other divisions require a non-coprime index. At most one is a reset by the intercept contradiction for two resets with only additions between. Thus there is exactly one reset in each such block, and every non-coprime phase lies strictly between two successive reset phases.
-
-An arc between successive resets must contain a division besides the final reset. Otherwise the earlier intercept contradiction applies, because the final reset is coprime and its input follows only additions from a positive constant. The unique non-coprime phase of that arc must therefore divide by some $d>1$ dividing $P$. Write $L$ for the number of additions before this division and $M$ for the number after it. Both lie in $\{0,1,2\}$. The slope entering the final reset is $LP/d+MP$. Since that reset is coprime, the slope must be a multiple of $P$. Thus $d\mid L$ and, as $d\ge5$, $L=0$. Every arc then has length at most four, but there are $P/5$ arcs and their lengths sum to $P$. This is a contradiction.
+Return to an even occurrence of $Q$. The addition at $Q+1$ sends the odd value $b$ to an even value, since $Q+1$ is odd and $R$ is even. At the even index $Q+2$ the fourth addition therefore has even input, which is impossible. This closes the proof.

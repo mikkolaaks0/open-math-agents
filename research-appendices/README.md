@@ -6,13 +6,15 @@ This directory records Lean certificates and mathematical arguments produced for
 
 - [A093504 and A093503](A093504/README.md) includes an exact counterexample to a prime-gap hypothesis, the Lean proof of the separate growth hypothesis, and deductions from a published prime-gap estimate.
 - [A229088](A229088/README.md) proves the divisor-sum criterion for even integers.
-- [A262922](A262922/README.md) excludes affine periods 1, 2 and 3 in Lean and gives a mathematical proof excluding all prime periods.
+- [A262922](A262922/README.md) excludes affine periods 1, 2 and 3 in Lean and gives a mathematical proof excluding every odd period.
 - [Polynomial prime rounding](A093504/polynomial-increments.md) gives growth and prime-gap results for least-prime rounding with increasing increments, including a Lean proof for quadratic increments.
 - [Erdős 388](Erdos388/README.md) gives a stronger bound and two logarithmic inequalities for equal rising factorials.
 - [Erdős 159](Erdos159/README.md) proves the finite initial bound in reduction R4.H2.
 - [A053000](A053000/README.md) verifies the interval of square starts from 20,001 through 100,000.
 - [A395533](A395533/README-fi.md) gives the computational counterexample, the verification programs, and the Lean certificates for its endpoints.
 - [A398603](A398603/README.md) certifies the axis-square step in progressions of lengths 31 through 33.
+- [A248714](A248714/README.md) certifies the exact first 50 prime offsets from squares of primorials.
+- [Tournament paths](TournamentPaths/README.md) verifies the list-to-indexed-path conversion and edge coverage.
 - [MO 253990](MO253990/README.md) proves a general criterion for the Orlicz modular bound.
 - [MO 479382](MO479382/README.md) proves the first-moment bound for the sieve reduction by the Chinese remainder theorem.
 

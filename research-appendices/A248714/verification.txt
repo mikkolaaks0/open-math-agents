@@ -1,0 +1,4 @@
+Verified 50 exact offsets for A248714, indices 1 through 50.
+Checked 468 elliptic steps and 11318 earlier composite candidates.
+Offsets in index order:
+3, 5, 7, 11, 17, 29, 23, 41, 29, 37, 89, 79, 89, 71, 439, 389, 163, 79, 151, 73, 89, 211, 113, 113, 419, 167, 139, 199, 173, 137, 487, 197, 401, 167, 739, 641, 461, 199, 223, 331, 379, 401, 293, 223, 251, 647, 593, 613, 317, 271

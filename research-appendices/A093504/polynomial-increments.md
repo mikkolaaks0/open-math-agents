@@ -22,7 +22,7 @@ The amount rounded up at step $i$ is $e_i=q_{i+1}-(q_i+w_i)$. The prime $r_i$ im
 
 ## Polynomially growing increments
 
-Write $\sigma=1.23$. Stadlmann's Theorem 1 gives $M(x)\ll_\delta x^{\sigma+\delta}$ for each $\delta>0$. Assume $w_i\asymp(i+1)^d$ for some fixed real $d>1/(2-\sigma)-1=23/77$. Summing powers gives $B_n\asymp n^{d+1}$. [Stadlmann, *On the mean square gap between primes*, Theorem 1](https://arxiv.org/html/2212.10867v2#S1)
+Write $\sigma=1.23$. Stadlmann's Theorem 1 gives $M(x)\ll_\delta x^{\sigma+\delta}$ for each $\delta>0$. Assume $w_i\asymp(i+1)^d$ for some fixed real $d>1/(2-\sigma)-1=23/77$. Then $B_n\asymp n^{d+1}$. For the upper bound each of the $n$ terms is $O(n^d)$, and for the lower bound the last $\lfloor n/2\rfloor$ terms are each $\gg n^d$. [Stadlmann, *On the mean square gap between primes*, Theorem 1](https://arxiv.org/html/2212.10867v2#S1)
 
 Choose $\delta>0$ so that $(d+1)(2-\sigma-\delta)>1$. If $q_n\ge2 B_n$, then $q_n\le2E_n$, so $q_n^{2-\sigma-\delta}\ll_\delta n$. Since $q_n\ge B_n\gg n^{d+1}$, this inequality eventually fails. Consequently $B_n\le q_n<2B_n$ for all sufficiently large $n$. Substituting this bound into the first finite inequality, with $\delta=2\varepsilon/(d+1)$, gives
 
@@ -41,8 +41,10 @@ $$
 
 For $d>\sigma/(2-\sigma)=123/77$, choose $\varepsilon$ so that the exponent is negative. The integer on the left vanishes for sufficiently large $K$. This proves finiteness for every integer $d\ge2$.
 
+The same second moment quantifies how many primes each late transition crosses. Put $L_i=\pi(q_{i+1})-\pi(q_i)$. The interval between these two primes is the union of $L_i$ consecutive ordinary gaps. Cauchy–Schwarz gives $w_i^2\le(q_{i+1}-q_i)^2\le L_i M(q_{i+1})$. Thus $L_i\gg_\varepsilon i^{2d-\sigma(d+1)-\varepsilon}$. For $d=2$ this gives $L_i\gg_\varepsilon i^{0.31-\varepsilon}$. The finite estimate and its consequence in this paragraph are paper deductions.
+
 For the quadratic case the Lean argument also gives a short polynomial contradiction. Take $\delta=0.02$ in Stadlmann's result, so that $M(x)^4\ll x^5$. At any exceptional index $n$, $n^{16}\le M(q_n)^4\ll q_n^5\ll n^{15}$. Only finitely many $n$ satisfy that inequality.
 
 ## Comparison with a pointwise prime-gap theorem
 
-Baker, Harman and Pintz proved $g_p\ll p^{0.525}$. Once $q_n\ll n^{d+1}$ is available, this independently rules out large exceptional $i$ whenever $d>0.525(d+1)$, or $d>21/19$. This wider finiteness range is a paper consequence using a second published theorem. The quadratic Lean proof uses only Stadlmann's second-moment hypothesis. [Baker, Harman and Pintz, *The Difference Between Consecutive Primes, II*](https://doi.org/10.1112/plms/83.3.532)
+Baker, Harman and Pintz proved $g_p\ll p^{0.525}$. This theorem alone gives a separate route to finiteness. Put $\theta=0.525$. The selected predecessor primes satisfy $r_i<q_n$ for $i<n$, so $E_n\le \sum_{i<n}g_{r_i}\ll n q_n^\theta$. If $q_n\ge2B_n$, this forces $q_n\ll n^{1/(1-\theta)}$. It contradicts $q_n\gg n^{d+1}$ for large $n$ whenever $d>\theta/(1-\theta)=21/19$. Therefore $q_n\ll n^{d+1}$ in that range. An exceptional gap would now satisfy $n^d\ll g_{q_n}\ll n^{\theta(d+1)}$, which is impossible for large $n$ by the same strict inequality. This wider finiteness range uses the pointwise theorem and is proved here on paper. The quadratic Lean proof uses Stadlmann's second-moment hypothesis. [Baker, Harman and Pintz, *The Difference Between Consecutive Primes, II*](https://doi.org/10.1112/plms/83.3.532)

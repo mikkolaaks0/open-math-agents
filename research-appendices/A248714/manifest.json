@@ -1,0 +1,18 @@
+{
+  "certificates.json": {
+    "bytes": 138965,
+    "sha256": "c15ce384447335785e0ccec9b1d0c40a2def256e0fe66b06be64921f9207163e"
+  },
+  "README.md": {
+    "bytes": 2099,
+    "sha256": "217f17fc4b74f9bdd487bae6f849587f50ae6310c34b02eb812aea55c2247255"
+  },
+  "verification.txt": {
+    "bytes": 381,
+    "sha256": "99d48951315fd01124e5a1fec8d5d0598219704e468733098f2aa28515150fda"
+  },
+  "verify.py": {
+    "bytes": 3871,
+    "sha256": "5005f41c6bc65a734f839dbfeb3f417b704dbc13742f6ebd52d0efb59ba5bf45"
+  }
+}
