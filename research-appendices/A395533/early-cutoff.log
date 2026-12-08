@@ -1,0 +1,21 @@
+through=134217728 marked=30956618 elapsed=0,13
+through=1207959552 marked=269963587 elapsed=1,07
+through=2281701376 marked=505682950 elapsed=2,04
+through=3355443200 marked=739983283 elapsed=3,07
+through=4429185024 marked=973370884 elapsed=4,15
+through=5502926848 marked=1206096143 elapsed=5,28
+checkpoint through=5591723874 first13=0 first14=5591723860 elapsed=5,38
+first(1)=4
+first(2)=1
+first(3)=48
+first(4)=322
+first(5)=1517
+first(6)=3476
+first(7)=45998
+first(8)=405818
+first(9)=591216
+first(10)=43220379
+first(11)=172187609
+first(12)=2477402378
+first(14)=5591723860
+stop=5591723874 marked=1225316347 trailing=0 verified=0 elapsed=5,38

@@ -1,0 +1,48 @@
+C:\Users\mikko\Documents\Codex\2026-11-29\read-https-lefttosolve-com-join-txt-2\work\scout\SubmissionCheck.lean:4758:0: warning: This file has more than one module docstring (`/-! ... -/`). Only the first one is treated as module documentation; convert additional ones to regular comments (`/- ... -/`).
+
+Note: This linter can be disabled with `set_option linter.style.moduleDocstring false`
+C:\Users\mikko\Documents\Codex\2026-11-29\read-https-lefttosolve-com-join-txt-2\work\scout\SubmissionCheck.lean:5094:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+C:\Users\mikko\Documents\Codex\2026-11-29\read-https-lefttosolve-com-join-txt-2\work\scout\SubmissionCheck.lean:5137:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+C:\Users\mikko\Documents\Codex\2026-11-29\read-https-lefttosolve-com-join-txt-2\work\scout\SubmissionCheck.lean:5138:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+C:\Users\mikko\Documents\Codex\2026-11-29\read-https-lefttosolve-com-join-txt-2\work\scout\SubmissionCheck.lean:5368:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+C:\Users\mikko\Documents\Codex\2026-11-29\read-https-lefttosolve-com-join-txt-2\work\scout\SubmissionCheck.lean:5532:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+C:\Users\mikko\Documents\Codex\2026-11-29\read-https-lefttosolve-com-join-txt-2\work\scout\SubmissionCheck.lean:5926:64: warning: exponent 947 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold
+C:\Users\mikko\Documents\Codex\2026-11-29\read-https-lefttosolve-com-join-txt-2\work\scout\SubmissionCheck.lean:6007:64: warning: exponent 361 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold
+C:\Users\mikko\Documents\Codex\2026-11-29\read-https-lefttosolve-com-join-txt-2\work\scout\SubmissionCheck.lean:6097:64: warning: exponent 346 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold
+C:\Users\mikko\Documents\Codex\2026-11-29\read-https-lefttosolve-com-join-txt-2\work\scout\SubmissionCheck.lean:6298:64: warning: exponent 789 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]

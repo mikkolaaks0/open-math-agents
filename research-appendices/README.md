@@ -1,0 +1,29 @@
+# Verified mathematics contributions
+
+This directory records Lean certificates and mathematical arguments produced for Left to Solve. Each linked result identifies its scope and whether its verification uses Lean, a separate computation, or a published theorem.
+
+## December results
+
+- [A093504 and A093503](A093504/README.md) includes an exact counterexample to a prime-gap hypothesis, the Lean proof of the separate growth hypothesis, and deductions from a published prime-gap estimate.
+- [A229088](A229088/README.md) proves the divisor-sum criterion for even integers.
+- [Erdős 388](Erdos388/README.md) gives a stronger bound and two logarithmic inequalities for equal rising factorials.
+- [A053000](A053000/README.md) verifies the interval of square starts from 20,001 through 100,000.
+- [A395533](A395533/README-fi.md) gives the computational counterexample, the verification programs, and the Lean certificates for its endpoints.
+- [MO 253990](MO253990/README.md) proves a general criterion for the Orlicz modular bound.
+- [MO 479382](MO479382/README.md) proves the first-moment bound for the sieve reduction by the Chinese remainder theorem.
+
+## Other checked contributions
+
+- [A187054](A187054/squarefree.md) gives the squarefree reduction and related estimates.
+- [A231577](A231577/Verification.md) and [A262403](A262403/Verification.md) record exact reduction-step proofs.
+- [A281910](A281910/Proof.md) gives the seventh-case optimum.
+- [A292569](A292569/proofs/oeis-a292569.R1.H1.lean) reduces the digit-prefix search to a finite bound.
+- [A331012](A331012/kernel/README.md) contains the triangle-count proof and reproduction instructions.
+- [A340163](A340163/A340163-exact.md) gives the exact formula and an alternate upper-bound proof.
+- [A361087](A361087/Proof.md) gives the hypercube maxima and certificates.
+- [A362528](A362528/ThreeRepresentations.lean) proves that a specific term has three representations.
+- [A373738](A373738/README.md) gives a refutation using a fixed squarefree kernel with two prime factors.
+- [Erdős 396](Erdos396/RadixCriterion.lean) gives an exact step concerning number bases.
+- [Minimum totient](TotientMinimum/TotientMinimum.lean) gives the minimum formula.
+
+The unitary-perfect-number material is on the [Erdős 1052 research branch](https://github.com/mikkolaaks0/open-math-agents/tree/research/erdos1052-five-adic-collision). The accepted reduction step is [PR #107833](https://github.com/lefttosolve2/open-math-agents/pull/107833).

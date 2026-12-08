@@ -1,0 +1,28 @@
+through=134217728 marked=30956618 elapsed=0,11
+through=1207959552 marked=269963587 elapsed=0,71
+through=2281701376 marked=505682950 elapsed=1,33
+through=3355443200 marked=739983283 elapsed=1,98
+through=4429185024 marked=973370884 elapsed=2,66
+through=5502926848 marked=1206096143 elapsed=3,37
+checkpoint through=5637144576 first13=0 first14=5591723860 elapsed=3,46
+through=6576668672 marked=1438275842 elapsed=4,08
+through=7650410496 marked=1670002359 elapsed=4,78
+through=8724152320 marked=1901370183 elapsed=5,50
+through=9797894144 marked=2132408677 elapsed=6,26
+through=10871635968 marked=2363160121 elapsed=7,02
+through=11890646454 marked=2581915354 elapsed=7,75
+first(1)=4
+first(2)=1
+first(3)=48
+first(4)=322
+first(5)=1517
+first(6)=3476
+first(7)=45998
+first(8)=405818
+first(9)=591216
+first(10)=43220379
+first(11)=172187609
+first(12)=2477402378
+first(13)=11890646440
+first(14)=5591723860
+stop=11890646454 marked=2581915354 trailing=0 verified=100000 elapsed=7,75

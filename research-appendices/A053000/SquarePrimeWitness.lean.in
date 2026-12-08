@@ -1,0 +1,94 @@
+import Mathlib.Data.Nat.Prime.Defs
+
+/-! Above each square from 20001² through 100000² there is a prime at distance at most 225. -/
+
+namespace A053000Square
+
+private def smallFactors : ℕ := SMALL_FACTORS
+
+private def segmentLCM (lo : ℕ) : ℕ → ℕ
+  | 0 => 1
+  | k+1 => (segmentLCM lo k).lcm (lo+k)
+
+private def DividesOn (lo hi : ℕ) : Prop :=
+  ∀ q : ℕ, lo ≤ q → q < hi → q ∣ smallFactors
+
+private theorem divides_segment (lo k q : ℕ) (hl : lo ≤ q) (hu : q < lo+k) :
+    q ∣ segmentLCM lo k := by
+  induction k with
+  | zero => omega
+  | succ k ih =>
+    by_cases h : q = lo+k
+    · subst q
+      exact Nat.dvd_lcm_right _ _
+    · exact (ih (by omega)).trans (Nat.dvd_lcm_left _ _)
+
+private theorem factorBlock (lo k : ℕ) (h : smallFactors % segmentLCM lo k = 0) :
+    DividesOn lo (lo+k) :=
+  fun q hl hu => (divides_segment lo k q hl hu).trans (Nat.dvd_of_mod_eq_zero h)
+
+private theorem factorJoin {a b c : ℕ} (f : DividesOn a b) (g : DividesOn b c) :
+    DividesOn a c :=
+  fun q hl hu => if h : q < b then f q hl h else g q (by omega) hu
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem factorCoverage : DividesOn 1 100001 :=
+  FACTOR_COVERAGE
+
+private theorem prime_of_witness {x : ℕ} (hl : 1 < x) (hu : x < 100001^2)
+    (h : x.Coprime smallFactors) : x.Prime := by
+  by_contra hn
+  have hp := Nat.minFac_prime (n := x) (by omega)
+  have hs := Nat.minFac_sq_le_self (n := x) (by omega) hn
+  have hx : x.minFac < 100001 := by
+    by_contra! hge
+    have := Nat.pow_le_pow_left hge 2
+    omega
+  have hd := Nat.dvd_gcd (Nat.minFac_dvd x) (factorCoverage _ hp.one_lt.le hx)
+  change x.gcd smallFactors = 1 at h
+  exact hp.not_dvd_one (h ▸ hd)
+
+private def candidate (lo code : ℕ) := lo^2 + code%225 + 1
+
+private def squareProduct (k lo code : ℕ) : ℕ :=
+  match k with
+  | 0 => 1
+  | k+1 => candidate lo code * squareProduct k (lo+1) (code/225)
+
+private def Covered (lo hi : ℕ) : Prop :=
+  ∀ n : ℕ, lo ≤ n → n < hi → ∃ p : ℕ, p.Prime ∧ n^2 < p ∧ p ≤ n^2+225
+
+private theorem join {a b c : ℕ} (f : Covered a b) (g : Covered b c) : Covered a c :=
+  fun n hl hu => if h : n < b then f n hl h else g n (by omega) hu
+
+private theorem decode_sound (k lo code : ℕ) (hl : 20000 < lo) (hu : lo+k ≤ 100001)
+    (h : (squareProduct k lo code).Coprime smallFactors) : Covered lo (lo+k) := by
+  induction k generalizing lo code with
+  | zero => exact fun n hn hn' => False.elim (by omega)
+  | succ k ih =>
+    change (candidate lo code * squareProduct k (lo+1) (code/225)).Coprime smallFactors at h
+    obtain ⟨hlp, hrp⟩ := Nat.coprime_mul_iff_left.mp h
+    intro n hnl hnu
+    by_cases he : n = lo
+    · subst n
+      have hbs := Nat.pow_le_pow_left (show lo ≤ 100000 by omega) 2
+      have hbi := Nat.pow_le_pow_left (show 2 ≤ lo by omega) 2
+      have hoff := Nat.mod_lt code (by decide : 0 < 225)
+      refine ⟨candidate lo code, prime_of_witness ?_ ?_ hlp, ?_, ?_⟩ <;> unfold candidate <;> omega
+    · exact ih (lo+1) (code/225) (by omega) (by omega) hrp n (by omega) (by omega)
+
+private theorem leaf (lo k code : ℕ) (hl : 20000 < lo) (hu : lo+k ≤ 100001)
+    (h : (squareProduct k lo code).gcd smallFactors = 1) : Covered lo (lo+k) :=
+  decode_sound k lo code hl hu h
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem coverage : Covered 20001 END_EXCLUSIVE :=
+  SQUARE_COVERAGE
+
+theorem prime_above_square (n : ℕ) (hlo : 20000 < n) (hhi : n ≤ END_INCLUSIVE) :
+    ∃ p : ℕ, p.Prime ∧ n^2 < p ∧ p ≤ n^2 + 225 :=
+  coverage n hlo (by omega)
+
+end A053000Square
