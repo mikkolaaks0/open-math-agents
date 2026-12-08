@@ -6,6 +6,7 @@ This directory records Lean certificates and mathematical arguments produced for
 
 - [A093504 and A093503](A093504/README.md) includes an exact counterexample to a prime-gap hypothesis, the Lean proof of the separate growth hypothesis, and deductions from a published prime-gap estimate.
 - [A229088](A229088/README.md) proves the divisor-sum criterion for even integers.
+- [A262922](A262922/README.md) excludes the two shortest affine periods in the gcd recurrence.
 - [Erdős 388](Erdos388/README.md) gives a stronger bound and two logarithmic inequalities for equal rising factorials.
 - [A053000](A053000/README.md) verifies the interval of square starts from 20,001 through 100,000.
 - [A395533](A395533/README-fi.md) gives the computational counterexample, the verification programs, and the Lean certificates for its endpoints.
