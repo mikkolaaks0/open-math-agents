@@ -2,6 +2,13 @@
 
 This directory records Lean certificates and mathematical arguments produced for Left to Solve. Each linked result identifies its scope and whether its verification uses Lean, a separate computation, or a published theorem.
 
+## 9 December
+
+- [A365368](A365368/README.md) counts the surviving residue classes, excludes periodic rounding carries, and certifies the first million starts in Lean and the first trillion by an independent exact verifier.
+- [A262922 division sieve](A262922/DyadicSieve/README.md) gives a lower bound for products of consecutive divisors and a conditional bound for the affine transition model.
+- [Erdős 1052 smooth-prime bound](Erdos1052SmoothPrimeBound/README.md) proves a strict quantitative bound for a reciprocal sum in the reduction.
+- [Pólya's conjecture, variational reduction](https://github.com/lefttosolve2/open-math-agents/pull/240414) supplies smooth approximations of the one-dimensional torsion test.
+
 ## December results
 
 - [A093504 and A093503](A093504/README.md) includes an exact counterexample to a prime-gap hypothesis, the Lean proof of the separate growth hypothesis, and deductions from a published prime-gap estimate.

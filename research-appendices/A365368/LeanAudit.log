@@ -1,0 +1,6 @@
+'RoundedFiveThirds.return_if_zero_residue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RoundedFiveThirds.zero_residue_of_integer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RoundedFiveThirds.orbit_shift' depends on axioms: [propext, Quot.sound]
+'RoundedFiveThirds.survivors_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RoundedFiveThirds.no_eventual_periodic_carry' depends on axioms: [propext, Quot.sound]
+'RoundedFiveThirds.reaches_integer_through_million' depends on axioms: [propext, Classical.choice, Quot.sound]
