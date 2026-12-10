@@ -1,0 +1,2 @@
+OMA guard: ok
+'OMA.disproof' depends on axioms: [propext, Quot.sound]

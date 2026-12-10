@@ -8,6 +8,7 @@ This directory records Lean certificates and mathematical arguments produced for
 - [A338094](A338094/README.md) formalizes the representation of odd integers as $2d^2+z^2+w^2$, which proves a band of the original conjecture.
 - [MO 140261](MO140261/README.md) certifies all remaining negative inputs for tower heights four, five and six with exact dyadic intervals.
 - [A262922 mixed periods](A262922/MixedPeriods/README.md) applies the division sieve to the original recurrence and proves necessary bounds on periods and reset slopes.
+- [A350856](A350856/README.md) refutes the fixed-gap hypothesis used by a reduction of the prime-triple conjecture.
 
 ## 9 December
 
