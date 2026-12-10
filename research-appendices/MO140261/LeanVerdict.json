@@ -1,0 +1,7 @@
+{
+  "file": "proofs/mo-140261.R1.H1.lean",
+  "target": "OMA.R_mo_140261_R1.H1",
+  "verdict": "accepted",
+  "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+  "prerequisite": "reductions/mo-140261.R1.lean"
+}
