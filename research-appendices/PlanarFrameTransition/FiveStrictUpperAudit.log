@@ -1,0 +1,2 @@
+'FrameComparison.five_competitor_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FrameComparison.five_strict_upper' depends on axioms: [propext, Classical.choice, Quot.sound]

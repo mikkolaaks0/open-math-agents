@@ -4,11 +4,12 @@ This directory records Lean certificates and mathematical arguments produced for
 
 ## 10 December
 
-- [First planar frame-potential transition](PlanarFrameTransition/README.md) proves two-sided finite-size bounds and the leading constant $1/\log 2$ for the gap to two at odd frame sizes.
+- [First planar frame-potential transition](PlanarFrameTransition/README.md) proves Conjecture 3.3 by a computer-assisted monotonicity argument and a Lean-checked limit. It also gives explicit finite-size estimates and the leading constant $1/\log 2$.
 - [A338094](A338094/README.md) formalizes the representation of odd integers as $2d^2+z^2+w^2$, which proves a band of the original conjecture.
 - [MO 140261](MO140261/README.md) certifies all remaining negative inputs for tower heights four, five and six with exact dyadic intervals.
 - [A262922 mixed periods](A262922/MixedPeriods/README.md) applies the division sieve to the original recurrence and proves necessary bounds on periods and reset slopes.
 - [A350856](A350856/README.md) refutes the fixed-gap hypothesis used by a reduction of the prime-triple conjecture.
+- [Weighted Descartes identity](WeightedDescartes/README.md) proves the adjugate curvature relation for any dimension and includes singular weights.
 
 ## 9 December
 

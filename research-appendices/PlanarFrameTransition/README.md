@@ -2,14 +2,27 @@
 
 For $N=2k+1$, let $p(N)$ be the cutoff for the initial interval of exponents on which $k+1$ copies of one coordinate axis and $k$ copies of the other minimize the planar frame potential. The limit and the monotonicity of these cutoffs are the two parts of [Conjecture 3.3](https://arxiv.org/pdf/2212.04444#page=12).
 
+The two assertions of Conjecture 3.3 hold. The first transition exponents are strictly increasing at consecutive odd sizes and tend to two. The proof of monotonicity combines a mathematical argument and exact certificates. The limit and the first comparison also have Lean proofs.
+
+- [Uniform proof for upper odd sizes at least 101](uniform-deletion.md) checks one rational subdivision shared by every size in this range. It gives a quantitative gap at each size.
+- [Comparisons through 31](comparisons-to-31.md), [weighted comparisons through 73](weighted-comparisons.md), and [comparisons from 75 through 99](comparisons-to-99.md) cover the remaining sizes together with the first comparisons below.
+- [Exact certificate replay](verify-certificates.py) runs every finite and uniform check serially using only Python's standard library. From this directory run python verify-certificates.py.
 - [Finite-size bounds](proof.md) proves $2-2/(N-1)\le p(N)\le 2-1/(2N)$ for every odd $N\ge3$.
 - [Sharp asymptotic](sharp-asymptotic.md) proves $\lim_{k\to\infty}(2k+1)(2-p(2k+1))=1/\log 2$.
 
 - [Consecutive differences](eventual-monotonicity.md) proves $N^2(p(N+2)-p(N))\to2/\log 2$ for odd $N$.
-- [Explicit starting index](effective-monotonicity.md) proves strict consecutive increase once the larger odd size is at least 100,001. After the first comparison from the published results, 49,997 finite indices remain.
+- [Explicit starting index](effective-monotonicity.md) proves strict consecutive increase once the larger odd size is at least 100,001. The uniform proof above supersedes this cutoff for deciding the full conjecture.
 
+- [Improved starting index](effective-10001.md) gives strict increase from upper odd size 10,001.
+- [Strict increase from 4,001](effective-4001.md) gives a positive quantitative gap for all larger odd sizes.
+- [Five to seven vectors](second-comparison.md) proves $p(5)<16/9\le p(7)$ with an exact integer certificate.
+- [Seven to nine vectors](third-comparison-covariance.md) proves $p(7)<1841/1000\le p(9)$ with an exact rational interval certificate.
 - [First comparison](first-comparison.md) gives an independent elementary proof of $p(3)<8/5\le p(5)$.
 
 The exact limit $p(N)\to2$ passed the pinned [Lean axiom audit](LeanAudit.log) and was submitted as [PR #247596](https://github.com/lefttosolve2/open-math-agents/pull/247596). The checked proof has SHA-256 13bce5092c8be2a2b6b7aa44219b9d9a71933a95b3889179a3ec2f2d9cd2c361. The project's [H2 step](https://lefttosolve.com/p/arxiv-2212.04444.R1.H2) requests the limit $p(N)\to2$. The H1 step asks for monotonicity at consecutive odd sizes.
 
 The [checked monotonicity reduction in PR #247653](https://github.com/lefttosolve2/open-math-agents/pull/247653) isolates the first comparison, the finite middle interval, and the explicit tail bound.
+
+The [first comparison in Lean](FirstComparison.lean) passed the [pinned type and axiom checks](FirstComparisonAudit.log) using that reduction. Its SHA-256 is d326be595a670c282a826d99091a48cc5603b0a17733f5fbc08aabc5e201c9cb. The [strict five-vector upper bound](FiveStrictUpper.lean) also passed the [axiom audit](FiveStrictUpperAudit.log).
+
+The stronger [uniform finite bounds in Lean](FiniteBounds.lean) passed the [pinned type and axiom checks](FiniteBoundsAudit.log). The checked proof has SHA-256 65095726d7c1b8fd4c5e1121350ab0840d4906ca0a6b0e49483c1bee6b5c4cf2.
