@@ -26,3 +26,9 @@ The [checked monotonicity reduction in PR #247653](https://github.com/lefttosolv
 The [first comparison in Lean](FirstComparison.lean) passed the [pinned type and axiom checks](FirstComparisonAudit.log) using that reduction. Its SHA-256 is d326be595a670c282a826d99091a48cc5603b0a17733f5fbc08aabc5e201c9cb. The [strict five-vector upper bound](FiveStrictUpper.lean) also passed the [axiom audit](FiveStrictUpperAudit.log).
 
 The stronger [uniform finite bounds in Lean](FiniteBounds.lean) passed the [pinned type and axiom checks](FiniteBoundsAudit.log). The checked proof has SHA-256 65095726d7c1b8fd4c5e1121350ab0840d4906ca0a6b0e49483c1bee6b5c4cf2.
+
+## Lean verification of the five-to-seven comparison
+
+The [complete proof](SevenComparison.lean) checks $p(5)<16/9\le p(7)$ in Lean 4.33.1. It verifies the scalar polynomial bound, the principal-coordinate argument, the small-eigenvalue case, and the 428 subdivisions covering the remaining cases. The [axiom audit](SevenComparisonAudit.log) records the standard axioms. The checked source has SHA-256 `f0ad86ecb29a6dd7c89d59c6d41ca42415592f3eb3eb06582265c5dc1542f117`.
+
+The proof uses the [middle-interval reduction](MiddleComparisonReduction.lean), whose [axiom audit](MiddleComparisonAudit.log) also passed. The reduction splits the five-to-seven case, the remaining finite sizes through 99, and the explicit competitor and deletion argument from size 101 onward. [Submission #255912](https://github.com/lefttosolve2/open-math-agents/pull/255912)

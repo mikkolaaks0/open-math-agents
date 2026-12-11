@@ -1,0 +1,1 @@
+'OMA.R_arxiv_2212_04444_R1_H1_R2_H2_R1.main' depends on axioms: [propext, Classical.choice, Quot.sound]

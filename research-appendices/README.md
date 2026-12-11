@@ -2,6 +2,11 @@
 
 This directory records Lean certificates and mathematical arguments produced for Left to Solve. Each linked result identifies its scope and whether its verification uses Lean, a separate computation, or a published theorem.
 
+## 11 December
+
+- [Planar frame potential](PlanarFrameTransition/README.md#lean-verification-of-the-five-to-seven-comparison) formalizes the strict comparison between five and seven vectors.
+- [A005117](A005117/README.md) certifies prime-producing bases for five finite instances of Sun's conjecture.
+
 ## 10 December
 
 - [First planar frame-potential transition](PlanarFrameTransition/README.md) proves Conjecture 3.3 by a computer-assisted monotonicity argument and a Lean-checked limit. It also gives explicit finite-size estimates and the leading constant $1/\log 2$.
