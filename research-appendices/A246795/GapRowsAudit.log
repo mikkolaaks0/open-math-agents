@@ -1,0 +1,10 @@
+Lean 4.33.1 kernel check, 2026-12-11 UTC
+Module A246795GapRows
+Source SHA-256 882dce64bb7ede3f75e6bc29ee1a2ed04cb5b2c46d8f1ec8cebc1f500c7eb2d0
+Object SHA-256 d6eac6a55214878a4f02b9a1fd07078d74ca538cef0b8e862ffe67612954224d
+Command checked by audit_modules.py:
+python -X utf8 work/five-dec07/leanenv/lean433wsl.py work/dec11/prime-records/GapRows.lean --threads 1 --memory-mib 1400 --root work/dec11/prime-records --lib work/dec11/prime-records --lib work/dec11/number/lib --output work/dec11/prime-records/GapRows.olean
+Exit code 0
+Wall time 14.7 seconds including the wrapper
+Source 28199 bytes, object 3516776 bytes
+The compiler emitted zero bytes of diagnostics (GapRows.raw.log).

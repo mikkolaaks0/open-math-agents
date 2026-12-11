@@ -2,6 +2,7 @@
 
 - [The predecessor criterion](record-predecessor.md) proves that A246795 is positive at a record prime exactly when the preceding prime satisfies Firoozbakht's inequality. It verifies the criterion for all 84 noninitial entries in the cited 85-record table. The general positivity conjecture remains open.
 - [Elementary proof of the predecessor criterion](record-crossing-unconditional.md) uses Chebyshev’s bound and exact integer certificates in place of a short-interval prime theorem.
+- [The intermediate prime-interval certificate](gap-certificate.md) records Lean’s exact checks of 1,509 intervals and 1,025 divisors.
 - [Monotonicity of projected prime endpoints](ProjectedPrimeMonotonicity.lean) proves $p_j^{1+1/j}<p_{j+1}^{1+1/(j+1)}$ for every $j\ge1$. The proof uses an [eight-interval certificate](logarithmic-monotonicity.md) and an elementary density estimate. The [axiom audit](ProjectedPrimeMonotonicityAudit.log) records the standard axioms used. Another proof for $j\ge16$ in integer powers is in [PR #244905](https://github.com/lefttosolve2/open-math-agents/pull/244905).
 - [The finite record hypothesis](small-audit.md) proves in Lean the five witnesses required below 200. It includes the standalone audit and the project-form H1 source.
 - [Integer-width records](integer-widths.md) gives a shorter proof of the known formula $a(n)=n+5$ for every $n\ge16$ in A246780 and proves that A246778 omits exactly the six nonnegative values 0, 1, 5, 7, 10 and 20.

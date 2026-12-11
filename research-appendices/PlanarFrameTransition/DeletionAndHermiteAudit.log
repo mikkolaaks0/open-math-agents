@@ -1,52 +1,52 @@
-/mnt/c/Users/mikko/Documents/Codex/2026-11-29/read-https-lefttosolve-com-join-txt-2/work/dec11/frame/DeletionAndHermiteAudit.lean:167:8: warning: this tactic is never executed
+DeletionAndHermiteAudit.lean:167:8: warning: this tactic is never executed
 
 Note: This linter can be disabled with `set_option linter.unreachableTactic false`
-/mnt/c/Users/mikko/Documents/Codex/2026-11-29/read-https-lefttosolve-com-join-txt-2/work/dec11/frame/DeletionAndHermiteAudit.lean:167:8: warning: Unused tactic linter: `ring` does nothing
+DeletionAndHermiteAudit.lean:167:8: warning: Unused tactic linter: `ring` does nothing
 
 Note: This linter can be disabled with `set_option linter.unusedTactic false`
-/mnt/c/Users/mikko/Documents/Codex/2026-11-29/read-https-lefttosolve-com-join-txt-2/work/dec11/frame/DeletionAndHermiteAudit.lean:402:12: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+DeletionAndHermiteAudit.lean:402:12: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
 
 Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
-/mnt/c/Users/mikko/Documents/Codex/2026-11-29/read-https-lefttosolve-com-join-txt-2/work/dec11/frame/DeletionAndHermiteAudit.lean:402:26: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+DeletionAndHermiteAudit.lean:402:26: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
 
 Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
-/mnt/c/Users/mikko/Documents/Codex/2026-11-29/read-https-lefttosolve-com-join-txt-2/work/dec11/frame/DeletionAndHermiteAudit.lean:467:19: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+DeletionAndHermiteAudit.lean:467:19: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
 
 Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
 'FrameDeletion.quadraticChange_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FrameDeletion.strict_competitor_correction' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FrameDeletion.transport_chosen' depends on axioms: [propext, Classical.choice, Quot.sound]
-/mnt/c/Users/mikko/Documents/Codex/2026-11-29/read-https-lefttosolve-com-join-txt-2/work/dec11/frame/DeletionAndHermiteAudit.lean:636:58: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+DeletionAndHermiteAudit.lean:636:58: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
 
 Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
-/mnt/c/Users/mikko/Documents/Codex/2026-11-29/read-https-lefttosolve-com-join-txt-2/work/dec11/frame/DeletionAndHermiteAudit.lean:677:31: warning: This simp argument is unused:
+DeletionAndHermiteAudit.lean:677:31: warning: This simp argument is unused:
   Function.comp_def
 
 Hint: Omit it from the simp argument list.
   [apply] simp [mul_assoc]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-/mnt/c/Users/mikko/Documents/Codex/2026-11-29/read-https-lefttosolve-com-join-txt-2/work/dec11/frame/DeletionAndHermiteAudit.lean:677:49: warning: This simp argument is unused:
+DeletionAndHermiteAudit.lean:677:49: warning: This simp argument is unused:
   mul_assoc
 
 Hint: Omit it from the simp argument list.
   [apply] simp [Function.comp_def]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-/mnt/c/Users/mikko/Documents/Codex/2026-11-29/read-https-lefttosolve-com-join-txt-2/work/dec11/frame/DeletionAndHermiteAudit.lean:677:21: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+DeletionAndHermiteAudit.lean:677:21: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
 
 Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
-/mnt/c/Users/mikko/Documents/Codex/2026-11-29/read-https-lefttosolve-com-join-txt-2/work/dec11/frame/DeletionAndHermiteAudit.lean:767:73: warning: This simp argument is unused:
+DeletionAndHermiteAudit.lean:767:73: warning: This simp argument is unused:
   Nat.lt_succ_iff
 
 Hint: Omit it from the simp argument list.
   [apply] simp [truncation, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial]
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-/mnt/c/Users/mikko/Documents/Codex/2026-11-29/read-https-lefttosolve-com-join-txt-2/work/dec11/frame/DeletionAndHermiteAudit.lean:809:58: warning: this tactic is never executed
+DeletionAndHermiteAudit.lean:809:58: warning: this tactic is never executed
 
 Note: This linter can be disabled with `set_option linter.unreachableTactic false`
-/mnt/c/Users/mikko/Documents/Codex/2026-11-29/read-https-lefttosolve-com-join-txt-2/work/dec11/frame/DeletionAndHermiteAudit.lean:809:58: warning: Unused tactic linter: `ring` does nothing
+DeletionAndHermiteAudit.lean:809:58: warning: Unused tactic linter: `ring` does nothing
 
 Note: This linter can be disabled with `set_option linter.unusedTactic false`
 'FrameHermite.four_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
