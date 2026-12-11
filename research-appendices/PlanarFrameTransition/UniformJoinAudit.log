@@ -1,0 +1,71 @@
+'FrameDeletion.strict_competitor_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FrameDeletion.transport_entropy_groups' depends on axioms: [propext, Classical.choice, Quot.sound]
+UniformJoinAudit.lean:219:46: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+UniformJoinAudit.lean:220:46: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+UniformJoinAudit.lean:248:42: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'FramePowerFive.two_moment_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+UniformJoinAudit.lean:318:22: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+UniformJoinAudit.lean:320:18: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+UniformJoinAudit.lean:334:72: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+UniformJoinAudit.lean:334:72: warning: Unused tactic linter: `ring` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+UniformJoinAudit.lean:372:60: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+UniformJoinAudit.lean:372:72: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'FramePowerFive.uniform_entropy_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+UniformJoinAudit.lean:464:59: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+UniformJoinAudit.lean:515:6: warning: This simp argument is unused:
+  Finset.sum_neg_distrib
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [abs_of_nonneg (hP _), abs_of_nonpos (hQ _), Finset.sum_sub_distrib, Finset.sum_add_distrib,
+    Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one, P, Q, vectorSum, sub_neg_eq_add]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+UniformJoinAudit.lean:545:50: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+UniformJoinAudit.lean:545:50: warning: Unused tactic linter: `ring` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'FrameDeletion.exceptional_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+UniformJoinAudit.lean:616:4: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+UniformJoinAudit.lean:653:4: warning: Unused tactic linter: `change _ = _ * _` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'FramePowerFive.lower_mass_of_violation' depends on axioms: [propext, Classical.choice, Quot.sound]
+UniformJoinAudit.lean:787:5: warning: Variable name `hs` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hs
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+UniformJoinAudit.lean:962:48: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+UniformJoinAudit.lean:962:48: warning: Unused tactic linter: `ring` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'FrameDeletion.principal_geometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FrameDeletion.transport_of_uniform_removal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FrameDeletion.transport_of_uniform_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
