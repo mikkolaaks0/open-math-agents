@@ -38,3 +38,5 @@ The proof uses the [middle-interval reduction](MiddleComparisonReduction.lean), 
 The [explicit competitor](LargeFrameCompetitor.lean) gives a strictly smaller potential than the coordinate-axis frame at exponent $2-13/(10N)$ for every odd $N\ge101$. The [axiom audit](LargeFrameCompetitorAudit.log) records the standard axioms used.
 
 The [deletion bounds](DeletionBounds.lean) give the row correction and show that an entropy bound suffices to select a pair to delete. Their [axiom audit](DeletionBoundsAudit.log) records the standard axioms used for those lemmas.
+
+The [Lean transport and Hermite interpolation](DeletionAndHermiteAudit.lean) identifies the change of discrepancy after deleting the selected pair, and proves the finite Hermite minorant for every real exponent $0<q<1$. The [axiom audit](DeletionAndHermiteAudit.log) covers the selected-pair transport, the minorant, positivity of the highest odd coefficient, and nonnegativity of the sums of integer Gram powers. The [mathematical derivation](hermite-moment-bound.md) gives the coefficients and the resulting moment inequality.
