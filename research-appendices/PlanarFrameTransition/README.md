@@ -50,3 +50,5 @@ The [Lean assembly of the deletion case](UniformJoinAudit.lean) checks that the 
 The [Lean principal-coordinate moments](UniformMomentsAudit.lean) prove the upper bound on the smaller principal eigenvalue and the normalized energy estimate used by the deletion assembly. The [axiom audit](UniformMomentsAudit.log) checks all eleven reported moment and energy statements.
 
 The [Lean numerical certificate](uniform-shards/README.md) checks all 1,945 leaf tests and proves that the complete tree passes the checker at the root box. The [geometric argument](UniformGeometryAudit.lean) connects this check to the energy and deletion cases.
+
+The [complete H4 proof](uniform-link/README.md) verifies the exact deletion step for all odd sizes from 101 upward. [Lean’s final axiom audit](uniform-link/H4Checked.log) records the standard axioms used.
