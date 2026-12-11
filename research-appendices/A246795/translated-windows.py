@@ -35,11 +35,13 @@ def verify():
                     85: 2251483061895611799})
     assert set(starts) == set(indices) == set(range(1, 86))
     assert 128 * 21**5 < 10**9 < Fraction(27, 10)**21
+    assert 32 * 19**5 < 10**8 < Fraction(27, 10)**19
     assert sum(Fraction(1, d) for d in (1, 1, 2, 6, 24, 120)) > Fraction(27, 10)
 
     by_distance = []
     direct = []
     differences = []
+    parity_additions = []
     for rank in range(2, 86):
         r, n = starts[rank], indices[rank]
         lo, hi = indexed_width(r, n)
@@ -48,9 +50,14 @@ def verify():
         s = r.bit_length() - 1
         _, h = log_unit(Fraction(r, 2**s))
         delta = 32 * (s * LOG2[1] + h)**5 / r
+        even_f = 2 * floor(lo / 2)
+        parity_test = r >= 10**8 and delta < min(lo - even_f, even_f + 2 - hi)
         if r >= 10**9 and delta < min(lo - f, f + 1 - hi):
+            assert parity_test
             by_distance.append(rank)
             continue
+        if parity_test:
+            parity_additions.append(rank)
 
         assert prime(r)
         following = neighbor(r, 1)
@@ -77,6 +84,8 @@ def verify():
     assert by_distance == [32, *range(34, 86)]
     assert direct == [*range(2, 32), 33]
     assert differences == [(3, [1], [1, 2]), (5, [2, 3], [3, 4])]
+    assert parity_additions == [26, 27, 28, 30]
+    print("Additional ranks from the even-integer distance test:", parity_additions)
 
     # Independent high-end check, using analytic bounds and the previously
     # certified prime ladders, without the published prime indices.

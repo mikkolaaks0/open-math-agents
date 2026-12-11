@@ -1,0 +1,9 @@
+Lean 4.33.1 kernel check, 2026-12-11 UTC
+Source SHA-256 f0787ea7a3626f1841dc8998311f989f8eeb72dd046a3d4fa9ae095fce329287
+Command:
+python -X utf8 work/five-dec07/leanenv/lean433wsl.py work/dec11/prime-records/ShortCore.lean --threads 1 --memory-mib 6200 --root work/dec11/prime-records --output work/dec11/prime-records/ShortCore.olean
+Exit code 0
+Output object 1680120 bytes
+Final axiom audit:
+'A246795Monotone.increasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+The compiler also reported non-fatal stylistic tactic warnings.

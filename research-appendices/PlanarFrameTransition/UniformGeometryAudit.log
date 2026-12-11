@@ -1,0 +1,6 @@
+'FrameUniformCertificate.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FrameUniformCertificate.feasible_for_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FrameUniformCertificate.energyTest_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FrameUniformCertificate.removalTest_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FrameUniformCertificate.rest_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FrameUniformCertificate.verified_geometry' depends on axioms: [propext, Classical.choice, Quot.sound]
