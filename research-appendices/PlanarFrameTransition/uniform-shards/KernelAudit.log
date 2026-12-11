@@ -1,0 +1,37 @@
+Lean 4.33.1 kernel arithmetic audit
+1945 leaves, 238 checked subtrees, 30 numerical parts
+One thread, 4300 MiB memory limit per module
+
+UniformNumericDefs: exit 0
+UniformNumericPart00: exit 0
+UniformNumericPart01: exit 0
+UniformNumericPart02: exit 0
+UniformNumericPart03: exit 0
+UniformNumericPart04: exit 0
+UniformNumericPart05: exit 0
+UniformNumericPart06: exit 0
+UniformNumericPart07: exit 0
+UniformNumericPart08: exit 0
+UniformNumericPart09: exit 0
+UniformNumericPart10: exit 0
+UniformNumericPart11: exit 0
+UniformNumericPart12: exit 0
+UniformNumericPart13: exit 0
+UniformNumericPart14: exit 0
+UniformNumericPart15: exit 0
+UniformNumericPart16: exit 0
+UniformNumericPart17: exit 0
+UniformNumericPart18: exit 0
+UniformNumericPart19: exit 0
+UniformNumericPart20: exit 0
+UniformNumericPart21: exit 0
+UniformNumericPart22: exit 0
+UniformNumericPart23: exit 0
+UniformNumericPart24: exit 0
+UniformNumericPart25: exit 0
+UniformNumericPart26: exit 0
+UniformNumericPart27: exit 0
+UniformNumericPart28: exit 0
+UniformNumericPart29: exit 0
+UniformNumericRoot: exit 0
+'FrameUniformCertificate.uniform_certificate_valid' depends on axioms: [propext, Classical.choice, Quot.sound]

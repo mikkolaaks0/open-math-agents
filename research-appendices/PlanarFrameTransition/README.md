@@ -48,3 +48,5 @@ The [four-term entropy bound](uniform-entropy-polynomial.md) follows from a poly
 The [Lean assembly of the deletion case](UniformJoinAudit.lean) checks that the two sign groups have equal size, bounds their loss when removing a pair, and transports the chosen pair to the smaller frame. It also checks the four entropy moments and the lower bound on the smaller principal eigenvalue. The final theorem in this module assumes the upper bound on that eigenvalue, the normalized energy estimate, and a passing finite certificate. The [axiom audit](UniformJoinAudit.log) records the verified statements.
 
 The [Lean principal-coordinate moments](UniformMomentsAudit.lean) prove the upper bound on the smaller principal eigenvalue and the normalized energy estimate used by the deletion assembly. The [axiom audit](UniformMomentsAudit.log) checks all eleven reported moment and energy statements.
+
+The [Lean numerical certificate](uniform-shards/README.md) checks all 1,945 leaf tests and proves that the complete tree passes the checker at the root box. The [geometric argument](UniformGeometryAudit.lean) connects this check to the energy and deletion cases.
