@@ -26,5 +26,8 @@ if __name__=="__main__":
         if not records or w>records[-1][1]:
             records.append((j,w))
     assert records[-1]==(31,21) and len(records)==16
+    missing = sorted(set(range(21)) - set(widths))
+    assert missing == [0, 1, 5, 7, 10, 20]
     print("Record (first index, integer width) through index 31:", records)
     print("Upward steps larger than one before index 463:", jumps)
+    print("Missing integer widths through 20:", missing)

@@ -4,9 +4,9 @@ This directory records Lean certificates and mathematical arguments produced for
 
 ## 11 December
 
-- [Planar frame potential](PlanarFrameTransition/README.md#lean-verification-of-the-five-to-seven-comparison) formalizes the strict comparison between five and seven vectors.
+- [Planar frame potential](PlanarFrameTransition/README.md#lean-verification-of-the-five-to-seven-comparison) formalizes the five-to-seven comparison, the explicit large-size competitor, and the selection of a pair for deletion from an entropy bound.
 - [A005117](A005117/README.md) certifies prime-producing bases for five finite instances of Sun's conjecture.
-- [Firoozbakht’s prime records](A246795/README.md) gives the predecessor criterion, extends five prime-record sequences, proves A246780, and counts the occurrences of each integer width in A246778.
+- [Firoozbakht’s prime records](A246795/README.md) gives an elementary predecessor criterion, extends five prime-record sequences, proves A246780 and the six missing widths of A246778, and bounds the eventual record jumps of A246779.
 - [A400690](A400690/README.md) certifies a maximal cluster of 21 consecutive primes with span 86.
 - [A078527](A078527/README.md) gives an alternative geometric construction for the known trapped-walk bound.
 
