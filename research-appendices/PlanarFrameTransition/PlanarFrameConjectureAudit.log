@@ -1,0 +1,7 @@
+Lean 4.33.1 with the project Mathlib version, selective imports
+PlanarFrameConjecture.lean
+SHA-256 ebaca1cc95b6003753dd3fdcff7b0f5eb93d67ab6cfd7d6e2a1f520faa8a966d
+Catalogue statement Git blob 49bb490043600de286c8ccdbf165d4cb4cf80578
+Exit status 0
+'FrameTransition.strict_monotone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.S_arxiv_2212_04444.main' depends on axioms: [propext, Classical.choice, Quot.sound]

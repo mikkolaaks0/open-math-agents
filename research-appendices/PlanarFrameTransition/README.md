@@ -2,7 +2,21 @@
 
 For $N=2k+1$, let $p(N)$ be the cutoff for the initial interval of exponents on which $k+1$ copies of one coordinate axis and $k$ copies of the other minimize the planar frame potential. The limit and the monotonicity of these cutoffs are the two parts of [Conjecture 3.3](https://arxiv.org/pdf/2212.04444#page=12).
 
-The two assertions of Conjecture 3.3 hold. The first transition exponents are strictly increasing at consecutive odd sizes and tend to two. The proof of monotonicity combines a mathematical argument and exact certificates. The limit and the first comparison also have Lean proofs.
+## Complete Lean proof
+
+[PlanarFrameConjecture.lean](PlanarFrameConjecture.lean) proves that the sequence is **strictly increasing** from $k=1$ and converges to $2$. The [catalogue](https://lefttosolve.com/p/arxiv-2212.04444) asks for nondecreasing cutoffs and convergence. The file proves its statement as written, along with the stronger statement about strict increase.
+
+- [Consecutive inequalities](PlanarFrameConjecture.lean#L7411) use the separators $8/5$ and $16/9$ for the first two comparisons. At every later size, a competing frame bounds the exponent, and averaging over pairs of vectors gives a deletion that retains a positive advantage.
+- [Strict monotonicity](PlanarFrameConjecture.lean#L7430) follows by chaining the consecutive inequalities. The [limit](PlanarFrameConjecture.lean#L7436) follows separately from the bounds $2-8/(2k+1)\le p(2k+1)\le2$.
+- [The final theorem](PlanarFrameConjecture.lean#L7464) has the original catalogue definitions and type. Run `lake env lean PlanarFrameConjecture.lean` in the pinned Mathlib environment. The [audit](PlanarFrameConjectureAudit.log) records the source hash and both axiom reports.
+
+[PR #271777](https://github.com/lefttosolve2/open-math-agents/pull/271777) submits two proofs for the [merged reduction](https://github.com/lefttosolve2/open-math-agents/pull/247653). The [middle comparison](proofs/arxiv-2212.04444.R1.H1.R2.H2.lean) covers the 49,997 required indices. The [quantitative tail](proofs/arxiv-2212.04444.R1.H1.R2.H3.lean) gives $p(n)-p(n-2)>19/(100n^3)$ for odd $n\ge100001$. The standalone proof above is independent of the status of these submissions. An [earlier direct submission](https://github.com/lefttosolve2/open-math-agents/pull/166239) addresses the same catalogue theorem. We make no priority claim.
+
+### Mathematical argument and exact replay
+
+[Weighted pair deletion](weighted-deletion.md) explains the argument for every odd $n\ge9$ and gives a stronger quantitative estimate on paper. [The two-moment proof](shorter/two-moment.md) uses a rational linear lower bound and reduces the common subdivision from 865 to 373 leaves. The same 373 leaves work with an additive displacement margin of $10^{-6}$ in the standalone strict proof. A separate subdivision with a margin of $10^{-3}$ supports the larger paper estimate. Each directory has a Python checker using exact arithmetic.
+
+## Earlier bounds and proof modules
 
 - [Uniform proof for upper odd sizes at least 101](uniform-deletion.md) checks one rational subdivision shared by every size in this range. It gives a quantitative gap at each size.
 - [Comparisons through 31](comparisons-to-31.md), [weighted comparisons through 73](weighted-comparisons.md), and [comparisons from 75 through 99](comparisons-to-99.md) cover the remaining sizes together with the first comparisons below.
