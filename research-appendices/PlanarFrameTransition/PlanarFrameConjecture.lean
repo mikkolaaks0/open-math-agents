@@ -7469,3 +7469,56 @@ end OMA.S_arxiv_2212_04444
 
 #print axioms FrameTransition.strict_monotone
 #print axioms OMA.S_arxiv_2212_04444.main
+
+namespace FrameTransition
+
+open OMA.S_arxiv_2212_04444 Filter
+open scoped Topology
+
+/-- At the cutoff itself the repeated axes still attain the minimum. -/
+theorem axes_iff (k : ℕ) (hk : 1 ≤ k) (p : ℝ) (hp : 0 < p) :
+    (∀ X : Configuration (2*k+1), UnitConfiguration X →
+      framePotential p (repeatedAxes k) ≤ framePotential p X) ↔ p ≤ transition k := by
+  constructor
+  · intro h
+    apply le_csSup (good_bounded k hk)
+    intro q hq hqp X hX
+    rw [axis_power _ hq, ← axis_power _ hp]
+    exact (h X hX).trans (potential_antitone hX hq.le hqp.le)
+  intro h X hX
+  by_contra! hbad
+  have hc (Z : Configuration (2*k+1)) :
+      ContinuousAt (fun t : ℝ => framePotential t Z) p := by
+    unfold ContinuousAt framePotential
+    apply tendsto_finsetSum
+    intro i _
+    apply tendsto_finsetSum
+    intro j _
+    exact (Real.continuousAt_const_rpow' (a:=|∑ c : Fin 2, Z i c * Z j c|) hp.ne').tendsto
+  have loss : ∀ᶠ t in 𝓝 p, framePotential t X < framePotential t (repeatedAxes k) :=
+    (hc X).eventually_lt (hc (repeatedAxes k)) hbad
+  have left : ∀ᶠ t in 𝓝[<] p, framePotential t X < framePotential t (repeatedAxes k) ∧ 0 < t :=
+    (loss.and (eventually_gt_nhds hp)).filter_mono nhdsWithin_le_nhds
+  obtain ⟨t,⟨ht,ht0⟩,htp⟩ := (left.and self_mem_nhdsWithin).exists
+  have upper := bound_by_violation k ht0 ⟨X,hX,ht⟩
+  exact (not_lt_of_ge (h.trans upper)) (show t < p from htp)
+
+/-- For each fixed positive exponent, the axes minimize at all sufficiently
+large odd sizes exactly when the exponent is below two. -/
+theorem eventual_axes_iff (p : ℝ) (hp : 0 < p) :
+    (∀ᶠ k : ℕ in atTop, ∀ X : Configuration (2*k+1), UnitConfiguration X →
+      framePotential p (repeatedAxes k) ≤ framePotential p X) ↔ p < 2 := by
+  constructor
+  · intro h
+    obtain ⟨k,hk,hopt⟩ := ((eventually_ge_atTop (1:ℕ)).and h).exists
+    exact lt_of_le_of_lt ((axes_iff k hk p hp).mp hopt)
+      ((strict_consecutive k hk).trans_le (transition_bounds (k+1) (by omega)).2)
+  intro h
+  have hl : ∀ᶠ k in atTop, p < transition k := limit.eventually (lt_mem_nhds h)
+  exact ((eventually_ge_atTop (1:ℕ)).and hl).mono fun k hh =>
+    (axes_iff k hh.1 p hp).mpr hh.2.le
+
+end FrameTransition
+
+#print axioms FrameTransition.axes_iff
+#print axioms FrameTransition.eventual_axes_iff

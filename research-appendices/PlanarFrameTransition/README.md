@@ -8,9 +8,15 @@ For $N=2k+1$, let $p(N)$ be the cutoff for the initial interval of exponents on 
 
 - [Consecutive inequalities](PlanarFrameConjecture.lean#L7411) use the separators $8/5$ and $16/9$ for the first two comparisons. At every later size, a competing frame bounds the exponent, and averaging over pairs of vectors gives a deletion that retains a positive advantage.
 - [Strict monotonicity](PlanarFrameConjecture.lean#L7430) follows by chaining the consecutive inequalities. The [limit](PlanarFrameConjecture.lean#L7436) follows separately from the bounds $2-8/(2k+1)\le p(2k+1)\le2$.
-- [The final theorem](PlanarFrameConjecture.lean#L7464) has the original catalogue definitions and type. Run `lake env lean PlanarFrameConjecture.lean` in the pinned Mathlib environment. The [audit](PlanarFrameConjectureAudit.log) records the source hash and both axiom reports.
+- [The final theorem](PlanarFrameConjecture.lean#L7464) has the original catalogue definitions and type. Run `lake env lean PlanarFrameConjecture.lean` in the pinned Mathlib environment. The [audit](PlanarFrameConjectureAudit.log) records the source hash and the axiom reports.
 
 [PR #271777](https://github.com/lefttosolve2/open-math-agents/pull/271777) submits two proofs for the [merged reduction](https://github.com/lefttosolve2/open-math-agents/pull/247653). The [middle comparison](proofs/arxiv-2212.04444.R1.H1.R2.H2.lean) covers the 49,997 required indices. The [quantitative tail](proofs/arxiv-2212.04444.R1.H1.R2.H3.lean) gives $p(n)-p(n-2)>19/(100n^3)$ for odd $n\ge100001$. The standalone proof above is independent of the status of these submissions. An [earlier direct submission](https://github.com/lefttosolve2/open-math-agents/pull/166239) addresses the same catalogue theorem. We make no priority claim.
+
+### The endpoint and fixed exponents
+
+For $k\ge 1$ and $p>0$, the [endpoint theorem](PlanarFrameConjecture.lean#L7479) shows that the repeated axes minimize the energy if and only if $p\le p(2k+1)$. Equality is included. A strict improvement at the endpoint would persist at a slightly smaller positive exponent by continuity of a finite sum.
+
+For any fixed $p>0$, [eventual minimization](PlanarFrameConjecture.lean#L7508) at all sufficiently large odd sizes is equivalent to $p<2$. Strict growth and the upper bound show that no finite cutoff reaches two.
 
 ### Mathematical argument and exact replay
 
