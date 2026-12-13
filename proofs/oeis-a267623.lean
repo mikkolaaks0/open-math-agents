@@ -1,50 +1,35 @@
 import OMAStatements.S_oeis_a267623
 
-section Aux
-open OMA.S_oeis_a267623
-
-lemma rule_eq (l c r : Bool) : rule l c r = (!c || r) := by
-  cases l <;> cases c <;> cases r <;> decide
-
-lemma state_succ (n : ℕ) (x : ℤ) : state (n + 1) x = (!state n x || state n (x + 1)) := by
-  simp only [state, step, rule_eq]
-
-lemma state_ge (n : ℕ) : ∀ x, state (n + 1) x = decide (x ≠ -(n : ℤ)) := by
-  induction n with
-  | zero =>
-    intro x
-    rw [state_succ]
-    simp only [state, initial]
-    by_cases h : x = 0 <;> by_cases h2 : x + 1 = 0 <;> simp [h, h2]
-  | succ n ih =>
-    intro x
-    rw [state_succ, ih, ih]
-    by_cases h : x = -(n : ℤ) <;> by_cases h2 : x + 1 = -(n : ℤ) <;> simp [h, h2] <;> omega
-
-lemma a_val (n : ℕ) (hn : 2 ≤ n) : a n = 10 * a (n - 1) + 1 := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
-  have h : state (m + 2) 0 = true := by
-    rw [state_ge (m + 1)]; simp; omega
-  show column (m + 2 + 1) = 10 * column (m + 1 + 1) + 1
-  rw [column]
-  simp [bit, h]
-
-end Aux
-
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/e86834ccd2c296cb33c08ecbf73ec74f654b0470/proofs/oeis-a267623.lean (via LTS Wiki)
+-- The elementary rule is checked on its eight Boolean inputs.
 open OMA.S_oeis_a267623 PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a267623.main := by
-  refine ⟨fun n hn => ?_, ?_⟩
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
-    have := a_val (m + 3) (by omega)
-    have := a_val (m + 2) (by omega)
-    simp_all
+  have r : ∀ l c b, rule l c b = (!c || b) := by decide
+  -- Every positive site stays on from the first step, forcing the centre on from step two.
+  have right (n : ℕ) (x : ℤ) (hx : 0 < x) : state (n+1) x = true := by
+    induction n generalizing x with
+    | zero => simp [state, step, r, initial, hx.ne']
+    | succ n ih =>
+      change step (state (n+1)) x = true
+      simp [step, r, ih (x+1) (by omega)]
+  have jump (n : ℕ) : a (n+2) = 10 * a (n+1) + 1 := by
+    have h : state (n+2) 0 = true := by
+      change step (state (n+1)) 0 = true
+      simp [step, r, right n 1 (by decide)]
+    rw [a, column, a, h] <;> rfl
+  have recu (n : ℕ) (hn : 2 < n) :
+      (a n : ℤ) = 11 * (a (n-1) : ℤ) - 10 * (a (n-2) : ℤ) := by
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
+    change (a (m+3) : ℤ) = 11 * (a (m+2) : ℤ) - 10 * (a (m+1) : ℤ)
+    have h₁ := jump m
+    have h₂ : a (m+3) = 10 * a (m+2) + 1 := jump (m+1)
     omega
-  · have a0 : a 0 = 1 := by decide
-    have a1 : a 1 = 10 := by decide
-    have a2 : a 2 = 101 := by decide
-    rw [show series * ((1 - X) * (1 - 10 * X)) = series - C 11 * (series * X ^ 1) + C 10 * (series * X ^ 2) by simp; ring]
-    ext (_ | _ | _ | m) <;> simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow', series, coeff_mk,
-      coeff_one, coeff_X_pow] <;> simp [a0, a1, a2, coeff_X]
-    obtain h1 : a (m + 1 + 1 + 1) = 10 * a (m + 1 + 1) + 1 := a_val (m + 3) (by omega)
-    obtain h2 : a (m + 1 + 1) = 10 * a (m + 1) + 1 := a_val (m + 2) (by omega)
-    omega
+  refine ⟨recu, ?_⟩
+  rw [show series * ((1-X)*(1-10*X)) =
+    series - C 11 * (series * X^1) + C 10 * (series * X^2) by simp; ring]
+  ext n
+  simp only [series, map_add, map_sub, coeff_C_mul, coeff_mul_X_pow', coeff_mk, coeff_one, coeff_X, coeff_X_pow]
+  by_cases h : n < 3
+  · interval_cases n <;> decide
+  · have := recu n (by omega)
+    split_ifs <;> omega
