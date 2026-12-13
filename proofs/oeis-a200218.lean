@@ -1,139 +1,84 @@
 import OMAStatements.S_oeis_a200218
 
-namespace OMA.P200218
-
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/def358bb3db8c28dc9028de48515d807386a2597/proofs/oeis-a200218.lean (via LTS Wiki)
+-- The signed Pell coordinate and rounding bounds below adapt the companion
+-- proof of A200217 (statement #26379, first proof #30202, shortening #55884).
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/ab5596fe49347485b8a9cb033c851d8aa375ba4e/proofs/oeis-a200217.lean
+namespace DanilovGap
 open OMA.S_oeis_a200218
 
-lemma pw_succ (k : ℕ) : pw (k + 1)
-    = (682 * (pw k).1 + 125 * 61 * (pw k).2, 61 * (pw k).1 + 682 * (pw k).2) := by
-  rw [pw]
+private def P (j : ℕ) := pw (2 * j + 1)
 
-/-- The odd powers: the pair for the exponent 2j+1. -/
-def P (j : ℕ) : ℤ × ℤ := pw (2 * j + 1)
-
-/-- The sign (-1)^(j+1). -/
-def sg (j : ℕ) : ℤ := (-1) ^ (j + 1)
-
-lemma sg_sq (j : ℕ) : sg j ^ 2 = 1 := by
-  unfold sg
-  rw [← pow_mul]
-  exact Even.neg_one_pow ⟨j + 1, by ring⟩
-
-lemma P_zero : P 0 = (682, 61) := by
-  decide
-
-lemma P_succ (j : ℕ) : P (j + 1)
-    = (930249 * (P j).1 + 125 * 83204 * (P j).2, 83204 * (P j).1 + 930249 * (P j).2) := by
+private lemma advance (j : ℕ) : P (j + 1) =
+    (930249 * (P j).1 + 10400500 * (P j).2, 83204 * (P j).1 + 930249 * (P j).2) := by
   unfold P
-  have e : 2 * (j + 1) + 1 = (2 * j + 1) + 1 + 1 := by ring
-  rw [e, pw_succ, pw_succ]
-  apply Prod.ext <;> dsimp only <;> ring
+  rw [show 2 * (j + 1) + 1 = (2 * j + 1) + 1 + 1 by omega]
+  generalize 2 * j + 1 = k
+  simp only [pw]
+  apply Prod.ext <;> ring
 
-lemma P_norm (j : ℕ) : (P j).1 ^ 2 - 125 * (P j).2 ^ 2 = -1 := by
+private lemma pell (j : ℕ) :
+    (P j).1 ^ 2 + 1 = 125 * (P j).2 ^ 2 ∧ 0 ≤ (P j).1 ∧ 1 ≤ (P j).2 := by
   induction j with
-  | zero => rw [P_zero]; norm_num
+  | zero => decide
   | succ j ih =>
-    rw [P_succ]
-    dsimp only
-    linear_combination ih
+    obtain ⟨h, he, hf⟩ := ih
+    rw [advance]
+    exact ⟨by dsimp; linear_combination h, by dsimp; linarith, by dsimp; linarith⟩
 
-lemma P_pos (j : ℕ) : 682 ≤ (P j).1 ∧ 61 ≤ (P j).2 := by
-  induction j with
-  | zero => rw [P_zero]; norm_num
-  | succ j ih =>
-    obtain ⟨h1, h2⟩ := ih
-    rw [P_succ]
-    dsimp only
-    constructor <;> linarith
+private def signed (j : ℕ) : ℤ := (-1) ^ (j + 1) * (P j).1
 
-lemma x_eq (j : ℕ) : x (j + 1)
-    = (((P j).1 : ℚ) ^ 2 - 6 * (sg j : ℚ) * ((P j).1 : ℚ) + 4) / 5 := by
-  have hg : (sg j : ℚ) ^ 2 = 1 := by exact_mod_cast sg_sq j
-  have hs : (sg j : ℚ) = (-1) ^ (j + 1) := by
-    unfold sg
+private lemma radius (j : ℕ) : signed j ^ 2 + 1 = 125 * (P j).2 ^ 2 := by
+  rw [signed, mul_pow, ← pow_mul, Even.neg_one_pow (show Even ((j + 1) * 2) from ⟨j + 1, by omega⟩), one_mul]
+  exact (pell j).1
+
+-- A single residual identity both certifies rounding to z and evaluates a.
+private lemma residual (s f : ℝ) (z : ℤ) (hf : 1 ≤ f) (h : s ^ 2 + 1 = 125 * f ^ 2)
+    (hz : (z : ℝ) = f * (s ^ 2 - 9 * s + 19)) :
+    let x := (s ^ 2 - 6 * s + 4) / 5
+    x ^ 3 - (round (Real.sqrt (x ^ 3)) : ℝ) ^ 2 = 27 * (2 * s - 11) / 125 := by
+  intro x
+  have large : 124 ≤ s ^ 2 := by nlinarith [sq_nonneg (f - 1)]
+  have plus : s + 6 ≤ s ^ 2 - 9 * s + 19 := by nlinarith [sq_nonneg (s - 10)]
+  have minus : -s + 6 ≤ s ^ 2 - 9 * s + 19 := by nlinarith [sq_nonneg (s - 8)]
+  have lower : s ^ 2 - 9 * s + 19 ≤ (z : ℝ) := by
+    rw [hz]
+    nlinarith [mul_nonneg (sub_nonneg.mpr hf) (show 0 ≤ s ^ 2 - 9 * s + 19 by linarith)]
+  have gap : x ^ 3 - (z : ℝ) ^ 2 = 27 * (2 * s - 11) / 125 := by
+    rw [hz]
+    dsimp [x]
+    linear_combination (s ^ 2 - 9 * s + 19) ^ 2 / 125 * h
+  have nearest : round (Real.sqrt (x ^ 3)) = z := by
+    rw [round_eq_iff]
+    constructor
+    · apply Real.le_sqrt_of_sq_le
+      nlinarith only [gap, plus, minus, lower]
+    · apply (Real.sqrt_lt' (by linarith : 0 < (z : ℝ) + 1 / 2)).2
+      nlinarith only [gap, plus, minus, lower]
+  rwa [nearest]
+
+private lemma formula (j : ℕ) : (a (j + 1) : ℝ) = 27 * (2 * (signed j : ℝ) - 11) / 125 := by
+  have hx : (x (j + 1) : ℝ) = ((signed j : ℝ) ^ 2 - 6 * (signed j : ℝ) + 4) / 5 := by
+    unfold x t signed P
+    rw [show 2 * (j + 1) - 1 = 2 * j + 1 by omega]
     push_cast
-    rfl
-  unfold x t P
-  have e : 2 * (j + 1) - 1 = 2 * j + 1 := by omega
-  rw [e, ← hs]
-  linear_combination ((((pw (2 * j + 1)).1 : ℚ)) ^ 2 / 5) * hg
-
-lemma key_id (E F g : ℤ) (hg : g ^ 2 = 1) (hn : E ^ 2 - 125 * F ^ 2 = -1) :
-    (E ^ 2 - 6 * g * E + 4) ^ 3
-      = 125 * (F * (E ^ 2 - 9 * g * E + 19)) ^ 2 + 27 * (2 * g * E - 11) := by
-  linear_combination (-27 * E ^ 2 * (-4 * E ^ 2 + 8 * E * g + 375 * F ^ 2 - 16)) * hg
-    + (E ^ 4 - 18 * E ^ 3 * g + 119 * E ^ 2 - 342 * E * g + 361) * hn
-
-/-- The rounded square root in closed form. -/
-lemma y_eq (j : ℕ) : y (j + 1)
-    = (P j).2 * ((P j).1 ^ 2 - 9 * sg j * (P j).1 + 19) := by
-  obtain ⟨hE, hF⟩ := P_pos j
-  have hg := sg_sq j
-  have hk := key_id (P j).1 (P j).2 (sg j) hg (P_norm j)
-  have hxe := x_eq j
-  unfold y
-  rw [round_eq, Int.floor_eq_iff]
+    ring
+  unfold a y
   push_cast
-  generalize (P j).1 = E at hE hk hxe ⊢
-  generalize (P j).2 = F at hF hk ⊢
-  generalize x (j + 1) = xx at hxe ⊢
-  have hER : (682 : ℝ) ≤ (E : ℝ) := by exact_mod_cast hE
-  have hFR : (61 : ℝ) ≤ (F : ℝ) := by exact_mod_cast hF
-  have hkR : ((E : ℝ) ^ 2 - 6 * (sg j : ℝ) * (E : ℝ) + 4) ^ 3
-      = 125 * ((F : ℝ) * ((E : ℝ) ^ 2 - 9 * (sg j : ℝ) * (E : ℝ) + 19)) ^ 2
-        + 27 * (2 * (sg j : ℝ) * (E : ℝ) - 11) := by exact_mod_cast hk
-  have hx : (xx : ℝ) ^ 3
-      = ((F : ℝ) * ((E : ℝ) ^ 2 - 9 * (sg j : ℝ) * (E : ℝ) + 19)) ^ 2
-        + 27 * (2 * (sg j : ℝ) * (E : ℝ) - 11) / 125 := by
-    rw [hxe]
-    push_cast
-    linear_combination hkR / 125
-  have hgc : sg j = 1 ∨ sg j = -1 := by
-    have h0 : (sg j - 1) * (sg j + 1) = 0 := by linear_combination hg
-    rcases mul_eq_zero.mp h0 with h | h
-    · left; linarith
-    · right; linarith
-  have hgR : (sg j : ℝ) = 1 ∨ (sg j : ℝ) = -1 := by
-    rcases hgc with h | h
-    · left; rw [h]; norm_num
-    · right; rw [h]; norm_num
   rw [hx]
-  generalize (sg j : ℝ) = g at hgR ⊢
-  have hQ : (E : ℝ) ≤ (E : ℝ) ^ 2 - 9 * g * (E : ℝ) + 19 := by
-    rcases hgR with h | h <;> rw [h] <;> nlinarith
-  have hY : (E : ℝ) ≤ (F : ℝ) * ((E : ℝ) ^ 2 - 9 * g * (E : ℝ) + 19) := by
-    nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ (F : ℝ) - 1)
-      (by linarith : (0 : ℝ) ≤ (E : ℝ) ^ 2 - 9 * g * (E : ℝ) + 19)]
-  have hD1 : -((E : ℝ) / 2) ≤ 27 * (2 * g * (E : ℝ) - 11) / 125 := by
-    rcases hgR with h | h <;> rw [h] <;> linarith
-  have hD2 : 27 * (2 * g * (E : ℝ) - 11) / 125 ≤ (E : ℝ) / 2 := by
-    rcases hgR with h | h <;> rw [h] <;> linarith
-  generalize (F : ℝ) * ((E : ℝ) ^ 2 - 9 * g * (E : ℝ) + 19) = Y at hY ⊢
-  generalize 27 * (2 * g * (E : ℝ) - 11) / 125 = D at hD1 hD2 ⊢
-  have h5 : Y - 1 / 2 ≤ Real.sqrt (Y ^ 2 + D) :=
-    Real.le_sqrt_of_sq_le (by nlinarith)
-  have h6 : Real.sqrt (Y ^ 2 + D) < Y + 1 / 2 :=
-    (Real.sqrt_lt' (by linarith)).2 (by nlinarith)
-  constructor <;> linarith
+  refine residual (signed j) (P j).2 ((P j).2 * (signed j ^ 2 - 9 * signed j + 19)) ?_ ?_ ?_
+  · exact_mod_cast (pell j).2.2
+  · exact_mod_cast radius j
+  · push_cast <;> rfl
 
-lemma a_eq (j : ℕ) : a (j + 1) = 27 * (2 * (sg j : ℚ) * ((P j).1 : ℚ) - 11) / 125 := by
-  unfold a
-  rw [x_eq, y_eq]
-  have hk := key_id (P j).1 (P j).2 (sg j) (sg_sq j) (P_norm j)
-  have hkQ : (((P j).1 : ℚ) ^ 2 - 6 * (sg j : ℚ) * ((P j).1 : ℚ) + 4) ^ 3
-      = 125 * (((P j).2 : ℚ) * (((P j).1 : ℚ) ^ 2 - 9 * (sg j : ℚ) * ((P j).1 : ℚ) + 19)) ^ 2
-        + 27 * (2 * (sg j : ℚ) * ((P j).1 : ℚ) - 11) := by exact_mod_cast hk
-  push_cast
-  linear_combination hkQ / 125
+end DanilovGap
 
-end OMA.P200218
-
-open OMA.S_oeis_a200218 OMA.P200218 in
+open DanilovGap OMA.S_oeis_a200218 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a200218.main := by
   intro n hn
   obtain ⟨j, rfl⟩ : ∃ j, n = j + 4 := ⟨n - 4, by omega⟩
-  change a (j + 4) = -1860497 * a (j + 3) + 1860497 * a (j + 2) + a (j + 1)
-  rw [a_eq (j + 3), a_eq (j + 2), a_eq (j + 1), a_eq j]
-  simp only [P_succ (j + 2), P_succ (j + 1), P_succ j, sg]
+  apply Rat.cast_injective (α := ℝ)
+  push_cast
+  simp only [Nat.reduceSubDiff, formula, signed, advance]
   push_cast
   ring
