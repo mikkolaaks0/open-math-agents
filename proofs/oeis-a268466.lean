@@ -1,52 +1,32 @@
 import OMAStatements.S_oeis_a268466
-import Mathlib
 
-namespace OMA.A268466Aux
-
-open Finset
-
-theorem geom_mod_two (m : ℕ) (hm : m % 2 = 1) (n : ℕ) :
-    (∑ i ∈ range n, m ^ i) % 2 = n % 2 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [sum_range_succ, Nat.add_mod, ih, Nat.pow_mod, hm, one_pow]
-    omega
-
-theorem not_modEq (k : ℕ) (hk : 1 ≤ k) (m : ℕ) (hm1 : 1 < m) (hm2 : m ≤ 2 ^ k) :
-    ¬ m ^ m ≡ 1 [MOD 2 ^ k] := by
-  intro h
-  obtain he | ho := Nat.even_or_odd m
-  · have h2 : m ^ m % 2 = 1 % 2 := h.of_dvd (dvd_pow_self 2 (by omega))
-    rw [Nat.pow_mod, Nat.even_iff.1 he, zero_pow (by omega)] at h2
-    omega
-  · have hd : 2 ^ k ∣ (m - 1) * ∑ i ∈ range m, m ^ i := by
-      rw [mul_comm, geom_sum_mul_of_one_le (by omega)]
-      exact h.symm.dvd'
-    have hS : Odd (∑ i ∈ range m, m ^ i) := by
-      rw [Nat.odd_iff, geom_mod_two m (Nat.odd_iff.1 ho) m, Nat.odd_iff.1 ho]
-    have := Nat.le_of_dvd (by omega)
-      (((Nat.coprime_two_left.2 hS).pow_left k).dvd_of_dvd_mul_right hd)
-    omega
-
-theorem a_pow (k : ℕ) (hk : 1 ≤ k) : OMA.S_oeis_a268466.a (2 ^ k) = 2 ^ k + 1 := by
-  unfold OMA.S_oeis_a268466.a
-  have hmem : 2 ^ k + 1 ∈ {m : ℕ | 1 < m ∧ m ^ m ≡ 1 [MOD 2 ^ k]} := by
-    refine ⟨by have h : 1 ≤ 2 ^ k := Nat.one_le_two_pow; omega, ?_⟩
-    have h1 : 2 ^ k + 1 ≡ 1 [MOD 2 ^ k] := by simp [Nat.ModEq]
-    simpa using h1.pow _
-  refine le_antisymm (Nat.sInf_le hmem) (le_csInf ⟨_, hmem⟩ fun m hm => ?_)
-  by_contra hlt
-  exact not_modEq k hk m hm.1 (by omega) hm.2
-
-end OMA.A268466Aux
-
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/5025b3f8e79da786ef6c4bf1a519a5bb3d6066c0/proofs/oeis-a268466.lean (via LTS Wiki)
+-- For an odd base the geometric sum with m terms is odd. Hence the full
+-- power of two in m^m - 1 must already divide m - 1.
+open OMA.S_oeis_a268466 Finset in
 theorem OMA.solution : type_of% @OMA.S_oeis_a268466.main := by
-  refine Set.infinite_of_injective_forall_mem (f := fun k : ℕ => 2 ^ (k + 1))
-    (fun x y h => by simpa using Nat.pow_right_injective (le_refl 2) h) fun k => ⟨?_, ?_⟩
-  · have h : 1 ≤ 2 ^ k := Nat.one_le_two_pow
-    rw [pow_succ]
+  apply Set.infinite_of_forall_exists_gt
+  intro k
+  have big := (k+1).lt_two_pow_self
+  refine ⟨2 ^ (k+1), ⟨by omega, ?_⟩, by omega⟩
+  have e : Even (2 ^ (k+1) : ℕ) := even_two.pow_of_ne_zero (Nat.succ_ne_zero k)
+  rw [e.neg_one_pow]
+  norm_cast
+  unfold a
+  apply IsLeast.csInf_eq
+  refine ⟨⟨by omega, ?_⟩, ?_⟩
+  · have h : 2 ^ (k+1) + 1 ≡ 1 [MOD 2 ^ (k+1)] := by simp
+    simpa using h.pow (2 ^ (k+1) + 1)
+  · rintro m ⟨hm, h⟩
+    have ho : Odd m := by
+      rw [← Nat.odd_pow_iff (show m ≠ 0 by omega), ← Nat.not_even_iff_odd,
+        even_iff_two_dvd, h.dvd_iff e.two_dvd]
+      decide
+    have hs : Odd (∑ i ∈ range m, m ^ i) := by
+      rw [odd_sum_iff_odd_card_odd, filter_true_of_mem (fun _ _ => ho.pow), card_range]
+      exact ho
+    have hd := h.symm.dvd'
+    rw [← geom_sum_mul_of_one_le hm.le] at hd
+    have := Nat.le_of_dvd (by omega)
+      (((Nat.coprime_two_left.mpr hs).pow_left (k+1)).dvd_of_dvd_mul_left hd)
     omega
-  · rw [OMA.A268466Aux.a_pow (k + 1) (by omega), (even_two.pow_of_ne_zero (by omega) : Even (2 ^ (k + 1))).neg_one_pow]
-    simp
-
