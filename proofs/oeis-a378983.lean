@@ -1,48 +1,33 @@
 import OMAStatements.S_oeis_a378983
 
-open OMA.S_oeis_a378983 ArithmeticFunction
-
-private theorem next_value {p q : ℕ} (h₁ : p < q) (h₂ : q.Prime)
-    (h₃ : ∀ r, p < r → r < q → ¬ r.Prime) : nextPrime p = q := by
-  let S : Set ℕ := {r | p < r ∧ r.Prime}
-  have hq : q ∈ S := ⟨h₁, h₂⟩
-  have hs : sInf S ∈ S := Nat.sInf_mem ⟨q,hq⟩
-  change sInf S = q
-  apply le_antisymm (Nat.sInf_le hq)
-  by_contra! hh
-  exact h₃ _ hs.1 hh hs.2
-
-set_option maxRecDepth 100000 in
-private theorem value : A003961 970225 = 1940449 := by
-  have h5 : nextPrime 5 = 7 := by
-    apply next_value (by decide) (by decide)
-    intro r h₁ h₂
-    interval_cases r <;> decide
-  have h197 : nextPrime 197 = 199 := by
-    apply next_value (by decide) (by decide)
-    intro r h₁ h₂
-    interval_cases r <;> decide
-  have hf : (970225 : ℕ).primeFactorsList = [5,5,197,197] := by decide +kernel
-  norm_num [A003961, hf, h5, h197]
-
-set_option maxRecDepth 100000 in
-private theorem sigma_value : sigma 1 970225 = 1209217 := by
-  rw [show (970225 : ℕ) = 25 * 38809 by decide,
-    isMultiplicative_sigma.map_mul_of_coprime (by decide : Nat.Coprime 25 38809)]
-  decide +kernel
-
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/e86834ccd2c296cb33c08ecbf73ec74f654b0470/proofs/oeis-a378983.lean (via LTS Wiki)
+-- Antti Karttunen's conjecture. The linked proof supplies the
+-- counterexample 985². Its prime factors are paired with twin primes,
+-- and the two short geometric sums determine the divisor sum.
+open OMA.S_oeis_a378983 ArithmeticFunction in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a378983.main) := by
   intro h
-  have hsq : InA028982 970225 := ⟨by decide, Or.inl ⟨985, by decide⟩⟩
-  have hdiv : InA378983 970225 := by
-    refine ⟨by decide, ?_⟩
-    rw [value, sigma_value]
-    decide
-  obtain ⟨_, m, hm⟩ := (h 970225).mp ⟨hsq, hdiv⟩
-  rw [sigma_value] at hm
-  by_cases ha : m < 2
-  · interval_cases m <;> norm_num at hm
-  · have hshift : m = (m-2)+2 := by omega
-    conv_rhs at hm => rw [hshift, pow_add]
-    norm_num at hm
+  have twin (p : ℕ) (u : ¬ (p + 1).Prime) (v : (p + 2).Prime) :
+      nextPrime p = p + 2 := by
+    unfold nextPrime
+    refine IsLeast.csInf_eq ⟨⟨by omega, v⟩, ?_⟩
+    rintro r ⟨hr, hq⟩
+    have : r ≠ p + 1 := fun e => u (e ▸ hq)
     omega
+  have s : sigma 1 970225 = 1209217 := by
+    rw [show 970225 = 5 ^ 2 * 197 ^ 2 from rfl,
+      isMultiplicative_sigma.map_mul_of_coprime (by decide : Nat.Coprime (5 ^ 2) (197 ^ 2)),
+      sigma_one_apply_prime_pow (by decide : Nat.Prime 5),
+      sigma_one_apply_prime_pow (by norm_num : Nat.Prime 197)]
+    decide
+  have v : A003961 970225 = 1940449 := by
+    have f := Nat.primeFactorsList_unique (show [5, 5, 197, 197].prod = 970225 from rfl)
+      (by simp <;> norm_num)
+    rw [A003961, ← (f.map nextPrime).prod_eq]
+    norm_num [twin 5 (by decide) (by decide), twin 197 (by norm_num) (by norm_num)]
+  have d : InA378983 970225 := by
+    rw [InA378983, v, s]
+    decide
+  obtain ⟨_, m, hm⟩ := (h 970225).mp ⟨⟨by decide, .inl ⟨985, rfl⟩⟩, d⟩
+  rw [s] at hm
+  rcases m with _ | _ | m <;> simp only [pow_succ, pow_zero] at hm <;> omega
