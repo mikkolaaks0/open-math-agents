@@ -1,34 +1,22 @@
 import OMAStatements.S_oeis_a343917
 
-/-!
-Sun's conjecture in OEIS A343917 (infinitely many terms). From (d, y) = (54, 1), the map
-(d, y) ↦ (57d + 56y, d + y) preserves d² + 164 = 56y(d + y). With x = d + y this is
-x² − 58xy + y² = −164, and m = 41xy − 116 then satisfies 2m² − 2⁴ = x⁴ + y⁴ with x − y = d > 2.
-Construction from the earlier proof by @Aryan-Poonacha.
--/
-
-namespace OMA.P_oeis_a343917
-
-def p : ℕ → ℕ × ℕ
-  | 0 => (54, 1)
-  | n + 1 => (57 * (p n).1 + 56 * (p n).2, (p n).1 + (p n).2)
-
-theorem good (n : ℕ) : n + 54 ≤ (p n).1 ∧ 0 < (p n).2 ∧
-    ((p n).1 : ℤ) ^ 2 + 164 = 56 * (p n).2 * ((p n).1 + (p n).2) := by
-  induction n with
-  | zero => norm_num [p]
-  | succ n ih =>
-    simp only [p]
-    grind
-
-end OMA.P_oeis_a343917
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a343917.main := by
-  refine Set.infinite_of_forall_exists_gt fun B => ?_
-  obtain ⟨h1, h2, h3⟩ := OMA.P_oeis_a343917.good B
-  generalize (OMA.P_oeis_a343917.p B).1 = d, (OMA.P_oeis_a343917.p B).2 = y at *
-  have : 116 + B < 41 * (d + y) * y := by nlinarith
-  have hm : ((41 * (d + y) * y - 116 : ℕ) : ℤ) = 41 * (d + y) * y - 116 := by push_cast [Nat.cast_sub (by omega : 116 ≤ 41 * (d + y) * y)]; ring
-  refine ⟨41 * (d + y) * y - 116, ⟨by omega, d + y, y, ?_, ?_⟩, by omega⟩
-  · grind
-  · push_cast; rw [abs_of_pos] <;> omega
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a343917.lean#L12-L14 (via LTS Wiki)
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a343917.lean#L16-L22 (via LTS Wiki)
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a343917.lean#L26-L34 (via LTS Wiki)
+-- Sun's conjecture, OEIS A343917. Statement credit: @luciusacarr.
+-- Construction from the earlier proof by @Aryan-Poonacha.
+-- The simultaneous witness induction follows @CubeJerry's Pell-family proof for A343913.
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a343913.lean#L3-L10
+-- With x=d+y, the increment in xy is (d+y)(58d+56y).
+theorem OMA.solution : type_of% @OMA.S_oeis_a343917.main :=
+  have grow (B : ℕ) : ∃ d y m : ℕ, B < m ∧ 2 < d ∧
+      (d:ℤ)^2 + 164 = 56*y*(d+y) ∧ (m:ℤ) + 116 = 41*y*(d+y) :=
+    B.rec ⟨54, 1, 2139, by decide⟩ fun B ⟨d,y,m,h,hd,e,f⟩ =>
+      ⟨57*d+56*y, d+y, m+41*(d+y)*(58*d+56*y),
+        by nlinarith, by omega, by push_cast; linarith, by push_cast; linarith⟩
+  Set.infinite_of_forall_exists_gt fun B =>
+    let ⟨d,y,m,h,hd,e,f⟩ := grow B
+    ⟨m, ⟨by omega, d+y, y, by
+      push_cast
+      linear_combination 2*((m:ℤ)+41*y*(d+y)-116)*f - ((d:ℤ)^2+60*y*(d+y)-164)*e,
+      by push_cast; rw [abs_of_pos] <;> omega⟩, h⟩

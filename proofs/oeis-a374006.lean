@@ -1,12 +1,13 @@
 import OMAStatements.S_oeis_a374006
-import Mathlib
 
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a374006.lean (via LTS Wiki)
+-- The count/nth Galois connection identifies the offset directly.
+-- Split the product there and cancel the positive initial product.
+open Nat Finset in
 theorem OMA.solution : type_of% @OMA.S_oeis_a374006.main := by
   intro n c
-  have hc : c = Nat.count Nat.Prime n := (Nat.count_eq_card_filter_range _ _).symm
-  have hinf : (Set.ofPred Nat.Prime).Infinite := Nat.infinite_setOfPred_prime
-  refine ⟨fun i => ?_, ?_⟩
-  · rw [hc, ← not_lt, ← not_lt, Nat.lt_nth_iff_count_lt hinf]
-  · have hpos : 0 < ∏ i ∈ Finset.range c, Nat.nth Nat.Prime i :=
-      Finset.prod_pos (fun i _ => (Nat.prime_nth_prime i).pos)
-    rw [Finset.prod_range_add, Nat.mul_div_cancel_left _ hpos]
+  constructor
+  · intro i
+    simp only [c, ← count_eq_card_filter_range, count_le_iff_le_nth infinite_setOfPred_prime]
+  · rw [prod_range_add, Nat.mul_div_cancel_left]
+    exact prod_pos fun i _ => (prime_nth_prime i).pos
