@@ -1,106 +1,59 @@
 import OMAStatements.S_oeis_a309200
 
--- Shorter proof of oeis-a309200. Credit: @AssamTx
-
-/-!
-The Catalan recurrence gives `(n + 2) ∣ 6 * catalan n`. Thus every positive
-integer divides Catalan numbers at an infinite arithmetic progression of
-indices. If it were never chosen, the greedy choices at all these indices
-would be distinct integers in a finite interval.
--/
-
-namespace A309200Proof
-
-open OMA.S_oeis_a309200
-
-private lemma recurrence (n : ℕ) :
-    (n + 2) * catalan (n + 1) = 2 * (2 * n + 1) * catalan n := by
-  have h := Nat.succ_mul_centralBinom_succ n
-  rw [← succ_mul_catalan_eq_centralBinom (n + 1), ← succ_mul_catalan_eq_centralBinom n] at h
-  apply Nat.eq_of_mul_eq_mul_left (Nat.succ_pos n)
-  nlinarith only [h]
-
-private lemma cat_pos (n : ℕ) : 0 < catalan n := by
-  have h := Nat.centralBinom_pos n
-  rw [← succ_mul_catalan_eq_centralBinom n] at h
-  apply Nat.pos_of_ne_zero
-  intro hz
-  simp [hz] at h
-
-private lemma cat_strict : StrictMono (fun n : ℕ => catalan (n + 1)) := by
-  apply strictMono_nat_of_lt_succ
-  intro n
-  have h := Nat.mul_lt_mul_of_pos_right
-    (show (n + 1) + 2 < 2 * (2 * (n + 1) + 1) by omega) (cat_pos (n + 1))
-  rw [← recurrence] at h
-  exact Nat.lt_of_mul_lt_mul_left h
-
-private lemma denominator_dvd (n : ℕ) : n + 2 ∣ 6 * catalan n := by
-  have h : (n + 2) * (4 * catalan n) = (n + 2) * catalan (n + 1) + 6 * catalan n := by
-    rw [recurrence]
-    ring
-  refine ⟨4 * catalan n - catalan (n + 1), ?_⟩
-  rw [Nat.mul_sub]
-  omega
-
-private lemma mem_used {x : ℕ} (n : ℕ) : x ∈ used n ↔ ∃ j < n, a j = x := by
-  induction n with
-  | zero => simp [used]
-  | succ n ih =>
-    change (x = a n ∨ x ∈ used n) ↔ _
-    rw [ih]
-    constructor
-    · rintro (rfl | ⟨j, hj, hx⟩)
-      · exact ⟨n, Nat.lt_succ_self n, rfl⟩
-      · exact ⟨j, by omega, hx⟩
-    · rintro ⟨j, hj, hx⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.mp hj with h | rfl
-      · exact Or.inr ⟨j, h, hx⟩
-      · exact Or.inl hx.symm
-
-private lemma choice_mem (n : ℕ) : a n ∈ candidates n (used n) := by
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    apply Nat.sInf_mem
-    refine ⟨catalan (n + 1), cat_pos _, dvd_rfl, ?_⟩
-    intro h
-    obtain ⟨j, hj, he⟩ := (mem_used n).mp h
-    have hle := Nat.le_of_dvd (cat_pos (j + 1)) (ih j hj).2.1
-    rw [he] at hle
-    exact (not_lt_of_ge hle) (cat_strict hj)
-
-private lemma choices_injective : Function.Injective a :=
-  .of_lt_imp_ne fun i j hij h => (choice_mem j).2.2 ((mem_used j).mpr ⟨i, hij, h⟩)
-
-private lemma coverage (m : ℕ) : m + 1 ∈ Set.range a := by
-  let idx (k : ℕ) := 6 * (m + 1) * k + (6 * m + 3)
-  have hmono : StrictMono idx := by
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a309200.lean (via LTS Wiki)
+-- Credit: @AssamTx for the Catalan divisibility argument.
+-- Injectivity makes the chosen divisors tend to infinity. A missing m
+-- would still be eligible at a late index k with 6m dividing k+3.
+open OMA.S_oeis_a309200 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a309200.main := by
+  have recCat (n : ℕ) : (n + 2) * catalan (n + 1) = 2 * (2 * n + 1) * catalan n := by
+    have h := Nat.succ_mul_centralBinom_succ n
+    rw [← succ_mul_catalan_eq_centralBinom (n + 1), ← succ_mul_catalan_eq_centralBinom n] at h
+    apply Nat.eq_of_mul_eq_mul_left (Nat.succ_pos n)
+    nlinarith only [h]
+  have pos (n) : 0 < catalan n := by
+    have h := Nat.centralBinom_pos n
+    rw [← succ_mul_catalan_eq_centralBinom] at h
+    exact Nat.pos_of_ne_zero fun e => by simp [e] at h
+  have grows : StrictMono fun n => catalan (n + 1) := by
     apply strictMono_nat_of_lt_succ
-    intro k
-    exact Nat.add_lt_add_right
-      (Nat.mul_lt_mul_of_pos_left (Nat.lt_succ_self k) (by omega : 0 < 6 * (m + 1))) _
-  have hd (k : ℕ) : m + 1 ∣ catalan (idx k + 1) := by
-    have hidx : 6 * (m + 1) ∣ (idx k + 1) + 2 := ⟨k + 1, by dsimp [idx]; ring⟩
-    exact (Nat.mul_dvd_mul_iff_left (by decide : 0 < 6)).mp
-      (dvd_trans hidx (denominator_dvd (idx k + 1)))
-  by_contra absent
-  apply Set.infinite_range_of_injective (choices_injective.comp hmono.injective)
-  apply (Set.finite_Iic (m + 1)).subset
-  rintro _ ⟨k, rfl⟩
-  apply Nat.sInf_le
-  refine ⟨Nat.succ_pos m, hd k, ?_⟩
-  intro hu
-  obtain ⟨j, _, hj⟩ := (mem_used _).mp hu
-  exact absent ⟨j, hj⟩
-
-theorem result : Function.Injective a ∧ Set.range a = {m | 0 < m} := by
-  refine ⟨choices_injective, Set.ext fun m => ⟨?_, ?_⟩⟩
+    intro n
+    have h := Nat.mul_lt_mul_of_pos_right
+      (show n + 1 + 2 < 2 * (2 * (n + 1) + 1) by omega) (pos (n + 1))
+    rw [← recCat] at h
+    exact Nat.lt_of_mul_lt_mul_left h
+  have seen (n x) : x ∈ used n ↔ ∃ j < n, a j = x := by
+    induction n with
+    | zero => simp [used]
+    | succ n ih =>
+      change (x = a n ∨ x ∈ used n) ↔ _
+      rw [ih, Nat.exists_lt_succ_right (n := n), eq_comm, or_comm]
+  have pick (n) : a n ∈ candidates n (used n) := by
+    induction n using Nat.strong_induction_on with
+    | _ n ih =>
+      apply Nat.sInf_mem
+      refine ⟨catalan (n + 1), pos _, dvd_rfl, ?_⟩
+      intro h
+      obtain ⟨j, hj, he⟩ := (seen _ _).mp h
+      exact (grows hj).not_ge (he.ge.trans (Nat.le_of_dvd (pos _) (ih j hj).2.1))
+  have inj : Function.Injective a :=
+    .of_lt_imp_ne fun i j h e => (pick j).2.2 ((seen _ _).mpr ⟨i, h, e⟩)
+  refine ⟨inj, Set.ext fun m => ⟨?_, ?_⟩⟩
   · rintro ⟨j, rfl⟩
-    exact (choice_mem j).1
-  · cases m
-    · simp
-    · exact fun _ => coverage _
-
-end A309200Proof
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a309200.main := A309200Proof.result
+    exact (pick j).1
+  change 0 < m → _
+  intro hm
+  by_contra absent
+  obtain ⟨N, hN⟩ := Filter.tendsto_atTop_atTop.mp inj.nat_tendsto_atTop (m + 1)
+  let k := 6 * m * (N + 1) - 3
+  have B : N + 3 ≤ 6 * m * (N + 1) := by nlinarith
+  have hd (n : ℕ) : n + 2 ∣ 6 * catalan n := by
+    rw [Nat.dvd_add_iff_right (dvd_mul_right (n + 2) (catalan (n + 1))), recCat]
+    exact ⟨4 * catalan n, by ring⟩
+  apply (Nat.not_le_of_lt (hN k (by unfold k; omega)))
+  apply Nat.sInf_le
+  refine ⟨hm, Nat.dvd_of_mul_dvd_mul_left (by decide : 0 < 6) ?_, ?_⟩
+  · exact dvd_trans (show 6 * m ∣ k + 1 + 2 from ⟨N + 1, by unfold k; omega⟩) (hd _)
+  · intro h
+    obtain ⟨j, _, e⟩ := (seen _ _).mp h
+    exact absent ⟨j, e⟩

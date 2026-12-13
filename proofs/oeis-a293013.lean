@@ -1,45 +1,32 @@
 import OMAStatements.S_oeis_a293013
-import Mathlib
 
-/-!
-In `ZMod k`, `C(x, i) * m.descFactorial i = x.descFactorial i * C(m, i)` and `x.descFactorial i`
-is the descending Pochhammer polynomial evaluated at `x`, so replacing `n + k` by `n` in the
-binomial coefficient does not change the term. For `i ≤ n` the arguments of the falling factorials
-also agree modulo `k`; for `i > n`, `C(n, i) = 0`.
--/
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a293013.lean#L14-L16 (via LTS Wiki)
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a293013.lean#L18-L22 (via LTS Wiki)
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a293013.lean#L26-L45 (via LTS Wiki)
+-- Peter Bala's conjecture. Move the factorial between the two binomial factors
+-- so that either argument can be reduced as a polynomial modulo k.
+open Finset OMA.S_oeis_a293013
 
-namespace OeisA293013Short
-open Finset
-
-lemma dF (k m i : ℕ) :
-    (m.descFactorial i : ZMod k) = (descPochhammer (ZMod k) i).eval (m : ZMod k) :=
-  (descPochhammer_eval_eq_descFactorial _ _ _).symm
-
-lemma key (n k i m : ℕ) :
-    ((n + k).choose i * m.descFactorial i : ZMod k) = n.choose i * m.descFactorial i := by
-  have e : ∀ x : ℕ, (x.choose i * m.descFactorial i : ZMod k) = x.descFactorial i * m.choose i := by
-    intro x; simp only [Nat.descFactorial_eq_factorial_mul_choose]; push_cast; ring
-  rw [e, e, dF, dF]; simp
-
-end OeisA293013Short
-
-open Finset OeisA293013Short in
 theorem OMA.solution : type_of% @OMA.S_oeis_a293013.main := by
   intro n k _
+  have exchange (x y i : ℕ) :
+      (x.choose i * y.descFactorial i : ZMod k) =
+        (descPochhammer (ZMod k) i).eval (x : ZMod k) * y.choose i := by
+    rw [descPochhammer_eval_eq_descFactorial]
+    simp only [Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul]
+    ring
   rw [← ZMod.natCast_eq_natCast_iff]
-  unfold OMA.S_oeis_a293013.a
+  unfold a
   push_cast
   rw [sum_subset (range_mono (by omega : n + 1 ≤ n + k + 1)) fun i _ h => ?_]
   swap
   · simp [Nat.choose_eq_zero_of_lt (by simpa using h : n < i)]
   refine sum_congr rfl fun i _ => ?_
-  rw [key]
+  rw [exchange, show ((n+k : ℕ) : ZMod k) = n by simp, ← exchange]
   rcases lt_or_ge n i with h | h
   · simp [Nat.choose_eq_zero_of_lt h]
-  obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le h
-  rcases i with _ | j
-  · simp
-  rw [dF, dF, show j + 1 + r + k - (j + 1) = r + k by omega, show j + 1 + r - (j + 1) = r by omega,
-    show (j + 1 + r + k) * (r + k) + (j + 1) - 1 = (j + 1 + r + k) * (r + k) + j by omega,
-    show (j + 1 + r) * r + (j + 1) - 1 = (j + 1 + r) * r + j by omega]
-  simp
+  cases i with
+  | zero => simp
+  | succ i =>
+    simp [← descPochhammer_eval_eq_descFactorial, Nat.add_sub_assoc (Nat.succ_pos i),
+      Nat.cast_sub h, Nat.cast_sub (show i + 1 ≤ n + k by omega)]

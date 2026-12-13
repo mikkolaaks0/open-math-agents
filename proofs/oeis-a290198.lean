@@ -1,12 +1,23 @@
 import OMAStatements.S_oeis_a290198
 
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a290198.lean#L12-L21 (via LTS Wiki)
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a290198.lean#L23-L32 (via LTS Wiki)
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a290198.lean#L34-L36 (via LTS Wiki)
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a290198.lean#L38-L41 (via LTS Wiki)
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a290198.lean#L43-L47 (via LTS Wiki)
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a290198.lean#L49-L52 (via LTS Wiki)
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a290198.lean#L56-L66 (via LTS Wiki)
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a290198.R1.H1.lean#L8-L11 (via LTS Wiki)
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a290198.R1.H2.lean#L8-L25 (via LTS Wiki)
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a290198.R1.H2.lean#L27-L27 (via LTS Wiki)
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a290198.R1.H2.lean#L29-L45 (via LTS Wiki)
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a290198.R1.H2.lean#L47-L50 (via LTS Wiki)
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a290198.R1.H2.lean#L52-L64 (via LTS Wiki)
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a290198.R1.H2.lean#L66-L84 (via LTS Wiki)
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a290198.R1.H2.lean#L88-L88 (via LTS Wiki)
 /- Robert Price's Rule 721 sequence, conjectured formulas by David A. Corneth.
 Statement #16857, original proof #24375, earlier shortening #47165.
-We use the light-cone argument from the companion sequences A290196 and A290197.
-Equality of two successive configurations propagates by determinism. -/
-
-namespace Rule721
-
+The light-cone argument comes from the companion sequences A290196 and A290197. -/
 open OMA.S_oeis_a290198
 
 private theorem outside (t : ℕ) (x y : ℤ) (h : t < x.natAbs + y.natAbs) :
@@ -31,36 +42,28 @@ private theorem stationary : state 5 = state 4 := by
   have yu : y ≤ 5 := by omega
   interval_cases x <;> interval_cases y <;> rfl
 
-private theorem step {s t : ℕ} (h : state s = state t) : state (s+1) = state (t+1) := by
-  funext x y
-  simp only [state, h]
-
-private theorem stable (t : ℕ) : state (t+4) = state 4 := by
-  induction t with
-  | zero => rfl
-  | succ t ih => exact (step ih).trans stationary
-
-private theorem diagonal (k : ℕ) : state 4 (k : ℤ) (k : ℤ) = decide (k ≠ 0) := by
-  by_cases h : 2 < k
-  · rw [outside 4 _ _ (by omega), decide_eq_true (by omega : k ≠ 0)]
-    rfl
-  interval_cases k <;> rfl
-
-private theorem geom (n : ℕ) : ∑ k ∈ Finset.range n, (2 : ℤ) ^ (k + 1) = 2 ^ (n + 1) - 2 := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [Finset.sum_range_succ, ih]; ring
-
-end Rule721
-
-open Rule721 OMA.S_oeis_a290198 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a290198.main := by
   constructor
   · intro n hn
     interval_cases n <;> decide
-  · intro n hn
-    have hs : state n = state 4 := by
-      simpa only [Nat.sub_add_cancel hn] using stable (n - 4)
-    rw [a, Finset.sum_range_succ', ← geom]
-    simp_rw [hs, diagonal]
-    simp
+  intro n hn
+  have hs : state n = state 4 := by
+    induction n, hn using Nat.le_induction with
+    | base => rfl
+    | succ t _ ih =>
+      refine Eq.trans ?_ stationary
+      funext x y
+      rw [state, ih]
+      rfl
+  have diagonal (k : ℕ) : state n k k = decide (k ≠ 0) := by
+    rw [hs]
+    by_cases h : 2 < k
+    · rw [outside 4 _ _ (by omega), decide_eq_true (by omega : k ≠ 0)]
+      rfl
+    interval_cases k <;> rfl
+  have g := geom_sum_mul_add (1 : ℤ) (n+1)
+  rw [one_add_one_eq_two, mul_one, Finset.sum_range_succ', pow_zero] at g
+  rw [a, Finset.sum_range_succ']
+  simp_rw [diagonal]
+  simp
+  omega
