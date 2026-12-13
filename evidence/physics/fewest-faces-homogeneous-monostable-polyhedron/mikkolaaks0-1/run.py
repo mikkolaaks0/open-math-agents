@@ -4527,6 +4527,10 @@ def covered13(parent):
                 continue
             if split and len({p[2] for p in A if len(p)>2})!=1:
                 continue
+            # The low-angle 6+3 test can leave siblings of the third
+            # anchor outside it only if they have no descendants.
+            if (m,j)==(6,3) and len({p[2] for p in A if len(p)>3})!=1:
+                continue
             for b in ps:
                 if len(b)!=2 or a==b:
                     continue
@@ -4614,6 +4618,13 @@ def covered13(parent):
                 if fits(d,7,0) and pair(ps,5,3,0,0,1):
                     return True
     return False
+
+
+def verify_sibling_group():
+    """Recheck the low-angle 6+3 record with extra third-level leaves."""
+    spec = (6, 3, 0, 0, 640, ((0, 3, 0, 1), (2, 3, 640, 3)), -6)
+    replay_gap12(spec, read12(20))
+    print("Record 20 verified with the extra depth-three group")
 
 
 """An extra label using the previously verified path boxes."""
@@ -5187,6 +5198,39 @@ def verify_two_mirrors():
     if len(normals) != 15 or count != 25 or any(center[:2]):
         raise ArithmeticError("mirror witness")
     print("Two mirrors, 15 facets, 25 vertices, strict blocker gap above 1/1000")
+    verify_center_shift(normals, center)
+
+
+def verify_center_shift(normals, center):
+    """Threshold for a centroid displacement with all planes held fixed."""
+    g = center[2]
+    rho2 = (8 + 99*44**2*g)**2 / (99**2 * 44**2 * 7120)
+    span = Q(2, 3) * (1 + Q(44, 99))
+    require_geom(Q(24, 1000000)**2 < rho2/span**2 < Q(2401, 100000000)**2)
+    for i, n in enumerate(normals):
+        length2 = scalar3(n, n)
+        height = 1 - scalar3(n, center)
+        require_geom(height**2 > rho2*length2)
+        p = tuple(x + y*height/length2 for x, y in zip(center, n))
+        require_geom(scalar3(n, p) == 1)
+        witness = False
+        for j, m in enumerate(normals):
+            if j == i:
+                continue
+            v = tuple(x - y*Q(scalar3(m, n), length2) for x, y in zip(m, n))
+            s = 1 - scalar3(m, p)
+            d = scalar3(v, v)
+            if i == 0:
+                require_geom(s > 0 and s*s >= rho2*d)
+            elif s < 0 and s*s >= rho2*d:
+                witness = True
+            if i in (1, 2) and j == 0:
+                require_geom(s < 0 and d > 0 and s*s == rho2*d)
+                q = tuple(x + y*s/d for x, y in zip(p, v))
+                require_geom(all(scalar3(a, q) == 1 if k in (i, j) else scalar3(a, q) < 1
+                                 for k, a in enumerate(normals)))
+        require_geom(i == 0 or witness)
+    print("Fixed planes, sharp center shift per million of the y-span between 24 and 24.01")
 
 
 def verify_orbit_depth():
@@ -5918,6 +5962,7 @@ if __name__ == "__main__":
     verify_supplements()
     verify11()
     verify12()
+    verify_sibling_group()
     verify_cut12()
     verify8()
     checkdual()
