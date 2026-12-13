@@ -423,8 +423,11 @@ class H(BaseHTTPRequestHandler):
                 return self.send(429, {"error": "queue full", "queued_all": q, "limit": limit, "retry_after_s": 1}, {"Retry-After": "1"})
             bid = "b_%d" % (len(BATCHES) + 1)
             delay = float(read("delay", "6"))
+            # All files in a batch share the same start. Otherwise a poll can
+            # split two equally delayed results while result() builds the batch.
+            created = time.time()
             jobs = [{"job_id": "j_%s_%d" % (bid, n), "id": f.get("id"), "path": f["path"], "seq": None,
-                     "ready": time.time() + (delay if "straggler" in f["content"] else 0.2), "created": time.time(), "silent": "silent" in f["content"], "content": f["content"],
+                     "ready": created + (delay if "straggler" in f["content"] else 0.2), "created": created, "silent": "silent" in f["content"], "content": f["content"],
                      "result": result(f["content"], b.get("oma_commit", ""), f["path"])} for n, f in enumerate(b["files"])]
             for j, f in zip(jobs, b["files"]):
                 j["sha"], j["bytes"] = job_sha(f["content"])
