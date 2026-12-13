@@ -1,34 +1,22 @@
 import OMAStatements.S_oeis_a282031
-import Mathlib
 
-open OMA.S_oeis_a282031
-
-namespace OMA.S_oeis_a282031
-
-theorem key (d : ℕ) :
-    -3 * (-8 * ((-1 : ℤ) ^ d * (d : ℤ))) - (-12 * (weight229616 d * (d : ℤ))) +
-      4 * (3 * ((if d % 3 = 0 then (-2 : ℤ) else 1) * (d : ℤ))) = 0 := by
-  obtain ⟨q, r, hr, rfl⟩ : ∃ q r : ℕ, r < 6 ∧ d = 6 * q + r :=
-    ⟨d / 6, d % 6, Nat.mod_lt _ (by norm_num), by omega⟩
-  have hp : (-1 : ℤ) ^ (6 * q + r) = (-1) ^ r := by
-    rw [pow_add, pow_mul]; norm_num
-  rw [hp]
-  have h3 : (6 * q + r) % 3 = r % 3 := by omega
-  have h6 : (6 * q + r) % 6 = r := by omega
-  simp only [weight229616, h6, h3]
-  interval_cases r <;> push_cast <;> norm_num <;> ring
-
-end OMA.S_oeis_a282031
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/5025b3f8e79da786ef6c4bf1a519a5bb3d6066c0/proofs/oeis-a282031.lean (via LTS Wiki)
+-- Thomas Baruchel's identity, formalized by @krezojh.
+open OMA.S_oeis_a282031 Finset
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a282031.main := by
   intro n
   by_cases hn : n = 0
-  · subst hn; simp [A122858, A229616, A282031]
-  · simp only [A122858, A229616, A282031, hn, if_false]
-    have : ∀ d ∈ n.divisors,
-        -3 * (-8 * ((-1 : ℤ) ^ d * (d : ℤ))) - (-12 * (weight229616 d * (d : ℤ))) +
-        4 * (3 * ((if d % 3 = 0 then (-2 : ℤ) else 1) * (d : ℤ))) = 0 :=
-      fun d _ => key d
-    have h := Finset.sum_eq_zero this
-    simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum] at h
-    linarith
+  · subst n
+    norm_num [A122858, A229616, A282031]
+  -- All three weights depend only on the same residue modulo six.
+  simp only [A122858, A229616, A282031, hn, if_false, mul_sum,
+    ← sum_sub_distrib, ← sum_add_distrib]
+  apply sum_eq_zero
+  intro d _
+  simp only [neg_one_pow_eq_ite, Nat.even_iff]
+  rw [← Nat.mod_mod_of_dvd d (by decide : 2 ∣ 6),
+    ← Nat.mod_mod_of_dvd d (by decide : 3 ∣ 6)]
+  unfold weight229616
+  have := Nat.mod_lt d (by decide : 0 < 6)
+  interval_cases d % 6 <;> norm_num <;> ring
