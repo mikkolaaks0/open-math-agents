@@ -1,25 +1,29 @@
 import OMAStatements.S_oeis_a381238
 
-open OMA.S_oeis_a381238
-private theorem zero_or_large (n : ℕ) : b n = 0 ∨ 1 ≤ b n := by
-  cases n with
-  | zero => simp [b]
-  | succ n =>
-    by_cases hz : Real.cos (b n) = 0
-    · simp [b, hz]
-    · exact .inr (by rw [b]; exact (one_le_div₀ (sq_pos_of_ne_zero hz)).2 (Real.cos_sq_le_one _))
-theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a381238.main) := fun H => by
-  obtain ⟨n, hn⟩ := H 0
-  have hz : b n = 0 := (zero_or_large n).resolve_right fun h => by
-    have : (1 : ℤ) ≤ a n := Int.le_floor.2 (by exact_mod_cast h)
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/e86834ccd2c296cb33c08ecbf73ec74f654b0470/proofs/oeis-a381238.lean (via LTS Wiki)
+-- Source: https://oeis.org/A381238
+open OMA.S_oeis_a381238 in
+theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a381238.main) := by
+  intro h
+  obtain ⟨_ | n, hn⟩ := h 0
+  · simp [a, b] at hn
+  have hz : Real.cos (b n) = 0 := by
+    by_contra hc
+    have : (1 : ℤ) ≤ a (n + 1) := Int.le_floor.mpr (by
+      rw [Int.cast_one, b]
+      exact (one_le_div₀ (sq_pos_of_ne_zero hc)).mpr (Real.cos_sq_le_one _))
     omega
-  have hper : Function.Periodic b (n + 1) := fun k => by
+  -- With division by zero defined as zero, the next two iterates are 0 and 1.
+  have per : Function.Periodic b (n + 2) := by
+    intro k
     induction k with
     | zero => simp [b, hz]
     | succ k ih =>
-      rw [show k + 1 + (n + 1) = k + (n + 1) + 1 by omega]
+      rw [Nat.succ_add]
       exact congrArg (fun t => 1 / Real.cos t ^ 2) ih
-  obtain ⟨j, hj⟩ := H ((Finset.range (n + 1)).sup (fun i => (a i).toNat) + 1)
-  have := Finset.le_sup (f := fun i => (a i).toNat) (Finset.mem_range.2 (Nat.mod_lt j (by omega : n + 1 > 0)))
-  rw [show a (j % (n + 1)) = a j from congrArg Int.floor (hper.map_mod_nat j), hj] at this
-  omega
+  apply Set.infinite_range_of_injective (Nat.cast_injective (R := ℤ))
+  refine ((Set.finite_le_nat (n + 2)).image a).subset ?_
+  rintro _ ⟨k, rfl⟩
+  obtain ⟨j, hj⟩ := h k
+  exact ⟨j % (n + 2), (Nat.mod_lt j (Nat.succ_pos (n + 1))).le,
+    (congrArg Int.floor (per.map_mod_nat j)).trans hj⟩
