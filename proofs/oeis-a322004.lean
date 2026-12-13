@@ -1,80 +1,52 @@
 import OMAStatements.S_oeis_a322004
-import Mathlib
 
-namespace OMA.S_oeis_a322004
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a322004.lean (via LTS Wiki)
+-- OEIS A322004, formalized by @trnorga. Gerbicz's covering congruence
+-- with shift 14475 can be checked by one gcd in each residue class.
+private def M : ℕ := 1647030
 
-private def coverModulus : ℕ := 1647030
+private def advance (z : ℕ × ℕ) : ℕ × ℕ := (z.2, (z.1 + z.2) % M)
+private def residues (i : ℕ) := advance^[i] (0, 1)
 
-private def residueStep (ab : ℕ × ℕ) : ℕ × ℕ :=
-  (ab.2, (ab.1 + ab.2) % coverModulus)
-
-private def fibResidues (i : ℕ) : ℕ × ℕ :=
-  residueStep^[i] (0, 1)
-
-private theorem fibResidues_spec (i : ℕ) :
-    fibResidues i = (Nat.fib i % coverModulus, Nat.fib (i + 1) % coverModulus) := by
+private lemma spec (i : ℕ) :
+    residues i = (Nat.fib i % M, Nat.fib (i + 1) % M) := by
   induction i with
   | zero => rfl
   | succ i ih =>
-      rw [fibResidues, Function.iterate_succ_apply']
-      change residueStep (fibResidues i) =
-        (Nat.fib (i + 1) % coverModulus, Nat.fib (i + 2) % coverModulus)
-      rw [ih]
-      simp only [residueStep, Nat.fib_add_two (n := i), Nat.mod_add_mod, Nat.add_mod_mod]
+    rw [residues, Function.iterate_succ_apply']
+    change advance (residues i) = (Nat.fib (i + 1) % M, Nat.fib (i + 2) % M)
+    rw [ih]
+    simp only [advance, Nat.fib_add_two (n := i), Nat.mod_add_mod, Nat.add_mod_mod]
 
-private theorem fibResidues_periodic : Function.Periodic fibResidues 240 := by
-  apply Function.periodic_iterate_iff.mpr
-  change fibResidues 240 = (0, 1)
-  decide +kernel
-
-private def coverDivisors : List ℕ := [2, 3, 5, 7, 11, 23, 31]
-
--- Gerbicz's covering congruence for the shift 14475.
-private theorem residueCover : ∀ r : Fin 240,
-    coverDivisors.any (fun p => decide (p ∣ (fibResidues r.val).1 + 14475)) = true := by
-  decide +kernel
-
-private theorem coverDivisor_spec {p : ℕ} (hp : p ∈ coverDivisors) :
-    2 ≤ p ∧ p ≤ 31 ∧ p ∣ coverModulus := by
-  have h : coverDivisors.all (fun d => decide (2 ≤ d ∧ d ≤ 31 ∧ d ∣ coverModulus)) = true := by
-    decide +kernel
-  exact of_decide_eq_true (List.all_eq_true.mp h p hp)
-
-private theorem difference_has_small_divisor {i : ℕ} (hi : 1632555 < Nat.fib i) :
-    ∃ p : ℕ, 2 ≤ p ∧ p ≤ 31 ∧ p ∣ Nat.fib i - 1632555 := by
-  let r : Fin 240 := ⟨i % 240, Nat.mod_lt _ (by decide)⟩
-  obtain ⟨p, hp, hcovered⟩ := List.any_eq_true.mp (residueCover r)
-  obtain ⟨hpLower, hpUpper, hpModulus⟩ := coverDivisor_spec hp
-  have hresidue : Nat.ModEq coverModulus (fibResidues r.val).1 (Nat.fib i) := by
-    change Nat.ModEq coverModulus (fibResidues (i % 240)).1 (Nat.fib i)
-    rw [fibResidues_periodic.map_mod_nat, fibResidues_spec]
-    exact Nat.mod_modEq _ _
-  have hdiv : p ∣ (fibResidues r.val).1 + 14475 := of_decide_eq_true hcovered
-  have hshift : p ∣ Nat.fib i + 14475 := by
-    have hcongr := (hresidue.add_right 14475).of_dvd hpModulus
-    exact Nat.modEq_zero_iff_dvd.mp (hcongr.symm.trans hdiv.modEq_zero_nat)
-  have hsum : (Nat.fib i - 1632555) + coverModulus = Nat.fib i + 14475 := by
-    change (Nat.fib i - 1632555) + (1632555 + 14475) = _
-    rw [← Nat.add_assoc, Nat.sub_add_cancel hi.le]
-  refine ⟨p, hpLower, hpUpper, (Nat.dvd_add_iff_left hpModulus).mpr ?_⟩
-  rwa [hsum]
-
-private theorem counterexample (i : ℕ) : ¬ FibPrimeRep 1632555 i := by
-  rintro ⟨hi, hprime⟩
-  have h31 : Nat.fib 31 = 1346269 := by decide +kernel
-  have h32 : Nat.fib 32 = 2178309 := by decide +kernel
-  have hi32 : 32 ≤ i := by
-    by_contra! h
-    have hle : Nat.fib i ≤ Nat.fib 31 := Nat.fib_mono (by omega)
-    omega
-  have hle : Nat.fib 32 ≤ Nat.fib i := Nat.fib_mono hi32
-  obtain ⟨p, hpLower, hpUpper, hdiv⟩ := difference_has_small_divisor hi
-  have heq := (hprime.dvd_iff_eq (show p ≠ 1 by omega)).mp hdiv
-  omega
-
-end OMA.S_oeis_a322004
+private lemma cover : ∀ r : Fin 240,
+    1 < Nat.gcd ((residues r.val).1 + 14475) M ∧
+      Nat.gcd ((residues r.val).1 + 14475) M ≤ 253 := by decide +kernel
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a322004.main) := by
   intro h
-  obtain ⟨i, hi⟩ := h 1632555
-  exact OMA.S_oeis_a322004.counterexample i hi
+  obtain ⟨i, hi, hp⟩ := h 1632555
+  have period : Function.Periodic residues 240 := by
+    apply Function.periodic_iterate_iff.mpr
+    change residues 240 = (0, 1)
+    decide +kernel
+  let d := Nat.gcd (Nat.fib i % M + 14475) M
+  have hd : 1 < d ∧ d ≤ 253 := by
+    have e : Nat.fib i % M = (residues (i % 240)).1 := by rw [period.map_mod_nat, spec]
+    unfold d
+    rw [e]
+    exact cover ⟨i % 240, Nat.mod_lt _ (by decide)⟩
+  have hm : d ∣ M := Nat.gcd_dvd_right ..
+  have hf : d ∣ Nat.fib i - 1632555 := by
+    have t : d ∣ (Nat.fib i % M + 14475) + M * (Nat.fib i / M) :=
+      dvd_add (Nat.gcd_dvd_left ..) (hm.mul_right _)
+    rw [add_right_comm, Nat.mod_add_div] at t
+    apply (Nat.dvd_add_iff_left hm).mpr
+    rwa [show Nat.fib i - 1632555 + M = Nat.fib i + 14475 by unfold M; omega]
+  have := (hp.dvd_iff_eq hd.1.ne').mp hf
+  have h31 : Nat.fib 31 = 1346269 := by decide +kernel
+  have h32 : Nat.fib 32 = 2178309 := by decide +kernel
+  rcases Nat.lt_or_ge i 32 with hi | hi
+  · have := Nat.fib_mono (show i ≤ 31 by omega)
+    omega
+  · have := Nat.fib_mono hi
+    omega
