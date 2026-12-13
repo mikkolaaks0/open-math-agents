@@ -3887,7 +3887,7 @@ def polygon(vertices, n):
   require_geom(len(loop)>=3 and len(loop)==len(set(loop))==len(vertices))
   return loop if n[axis]>0 else loop[::-1]
 
-def solid(planes, root, smallest=0, gap=0, path=False):
+def solid(planes, root, smallest=0, gap=0, path=False, stable_ids=()):
   # n.x <= d. The nonuniform right hand sides are useful for the 2014 solid.
   N = len(planes)
   require_geom(all(d>0 and any(n) for n,d in planes))
@@ -3948,7 +3948,7 @@ def solid(planes, root, smallest=0, gap=0, path=False):
   ratios = []
   for i,n in enumerate(normal):
     margin = max(scalar3(n,w)/scalar3(n,n)-1 for j,w in enumerate(normal) if i!=j)
-    require_geom(margin<0 if i==root else margin>gap)
+    require_geom(margin<0 if i==root or i in stable_ids else margin>gap)
     if i!=root:
       if path:
         j = i+1 if i<root else i-1
@@ -4229,7 +4229,57 @@ def verify_orbit_depth():
   print("Maximum orbit depth at least six, lower ratio in millionths",
       (10**6*p*total)//(2*N*S**4))
 
+def verify_cap_obstruction():
+  from math import gcd
+  A=[(1000,0,1),(820,380,-1),(528,623,1),(196,712,-1),(-110,658,1),
+     (-340,498,-1),(-468,279,1),(-490,51,-1),(-421,-144,1),
+     (-290,-278,-1),(-132,-339,1),(20,-328,-1),(141,-261,1)]
+  dot=scalar3
+  require_geom(min(dot(a,b)-dot(b,b) for a,b in zip(A,A[1:]))==175)
+  D=[tuple(x-y for x,y in zip(a,b)) for a,b in choose(A,2)]
+  # On a cone with fixed projection order the tests are linear. The
+  # differences span space, so the cones have no line. At each extreme
+  # ray two independent differences are perpendicular to the ray.
+  require_geom(determinant3(*D[:3])!=0)
+  rays=set()
+  for a,b in choose(D,2):
+    v=wedge3(a,b)
+    d=gcd(*v)
+    if d:
+      for s in (-1,1):
+        rays.add(tuple(s*x//d for x in v))
+  require_geom(len(rays)==3824)
+  ratios=[]
+  for w in rays:
+    L=sorted(dot(w,a) for a in A)
+    require_geom(L[0]<0<L[-1] and sum(L[-4:])>0)
+    ratios.append(Q(sum(L[-3:]),-L[0]))
+  require_geom(min(ratios)==Q(112223,97579)>Q(23,20))
+  V=set()
+  for a,b in choose(A,2):
+    d=wedge3(a,b)[2]
+    if d:
+      v=(Q(b[1]-a[1],d),Q(a[0]-b[0],d),0)
+      if all(dot(c,v)<=1 for c in A):
+        V.add(v)
+  T=polygon(V,(0,0,1))
+  # Triangulate to zero and integrate 12 times the positive squared
+  # height. For l<0<h the retained triangle has area fraction h/(h-l)
+  # and heights 0,0,h. Its doubled area uses the same determinant.
+  def moment(s):
+    total=0
+    for p,q in zip(T,T[1:]+T[:1]):
+      l,h=sorted((s*sum(p),s*sum(q)))
+      if h>0:
+        total+=wedge3(p,q)[2]*(h*h+h*l+l*l if l>=0 else h**3/(h-l))
+    return total
+  require_geom(len(V)==12 and 17*moment(1)<moment(-1)<18*moment(1))
+  ids=(0,3,4,5,6,7,8,9)
+  require_geom(solid([(a,1) for a in A],0,stable_ids=ids)[0]==15)
+  print("Cap obstruction, directions and true stable faces",len(rays),ids)
+
 def verify_supplements():
+  verify_cap_obstruction()
   check_reshetov()
   verify_areas()
   print("Height and diameter", diameter_nine())
