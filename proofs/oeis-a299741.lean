@@ -1,16 +1,10 @@
 import OMAStatements.S_oeis_a299741
 
-open Polynomial OMA.S_oeis_a299741 in
-lemma OMA.a299741_pair (i : ℕ) : ∀ j : ℕ,
-    a i j = (p j).eval (i : ℤ) ∧ a i (j + 1) = (p (j + 1)).eval (i : ℤ) := by
-  intro j
-  induction j with
-  | zero => simp [a, p]
-  | succ k ih =>
-    refine ⟨ih.2, ?_⟩
-    rw [a, p, eval_sub, eval_mul, ← ih.1, ← ih.2]
-    simp
-    ring
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a299741.lean#L3-L13 (via LTS Wiki)
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a299741.lean#L15-L16 (via LTS Wiki)
+-- Evaluation preserves both initial values and the two-step recurrence.
+open OMA.S_oeis_a299741 Polynomial
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a299741.main :=
-  fun i j => (OMA.a299741_pair i j).1
+theorem OMA.solution : type_of% @OMA.S_oeis_a299741.main := by
+  intro i j
+  induction j using Nat.twoStepInduction <;> simp [a, p, *, mul_comm]

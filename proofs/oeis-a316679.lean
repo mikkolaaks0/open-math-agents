@@ -1,17 +1,16 @@
 import OMAStatements.S_oeis_a316679
 
-open OMA.S_oeis_a316679
-
--- The five-cycle from @sobrien032's original proof has no fixed point and stays below 8017.
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a316679.lean (via LTS Wiki)
+-- @sobrien032's five-cycle is a finite invariant of the decimal map.
+open OMA.S_oeis_a316679 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a316679.main) := by
   intro h
-  let S : Finset ℕ := {1376, 8016, 5346, 2970, 1650}
-  have closed : ∀ n ∈ S, step n ∈ S ∧ step n ≠ n ∧ n ≤ 8016 := by decide
-  have mem (k : ℕ) : orbit 1376 k ∈ S := by
-    induction k with
-    | zero => decide
-    | succ k ih => exact (closed _ ih).1
-  rcases h 1376 (by decide) with ⟨k, hk⟩ | inf
-  · exact (closed _ (mem k)).2.1 hk
-  · obtain ⟨k, hk⟩ := inf 8016
-    exact (not_lt_of_ge (closed _ (mem k)).2.2) (hk k le_rfl)
+  let C := [1376, 8016, 5346, 2970, 1650]
+  have F : ∀ x ∈ C, step x ∈ C ∧ step x ≠ x ∧ ¬ 8016 < x := by decide
+  have mem : ∀ k, orbit 1376 k ∈ C :=
+    Nat.rec (by decide) fun _ ih => (F _ ih).1
+  have A k := (F _ (mem k)).2
+  rcases h 1376 (by decide) with ⟨k, e⟩ | grows
+  · exact (A k).1 e
+  · obtain ⟨k, hk⟩ := grows 8016
+    exact (A k).2 (hk k le_rfl)

@@ -1,19 +1,16 @@
 import OMAStatements.S_oeis_a316678
 
-open OMA.S_oeis_a316678 (orbit step)
-
-private def C : Finset ℕ := {1376, 8016, 5346, 2970, 1650}
-
-private theorem F : ∀ x ∈ C, step x ∈ C ∧ step x ≠ x ∧ x ≤ 8016 := by decide
-
-private theorem O (k : ℕ) : orbit 1376 k ∈ C := by
-  induction k with
-  | zero => decide
-  | succ k ih => exact (F _ ih).1
-
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a316678.lean (via LTS Wiki)
+-- @sobrien032's five-cycle is a finite invariant of the decimal map.
+open OMA.S_oeis_a316678 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a316678.main) := by
   intro h
-  rcases h 1376 (by decide) with ⟨k, hk⟩ | hgrow
-  · exact (F _ (O k)).2.1 hk
-  · obtain ⟨N, hN⟩ := hgrow 8016
-    exact (not_lt_of_ge (F _ (O N)).2.2) (hN N le_rfl)
+  let C := [1376, 8016, 5346, 2970, 1650]
+  have F : ∀ x ∈ C, step x ∈ C ∧ step x ≠ x ∧ ¬ 8016 < x := by decide
+  have mem : ∀ k, orbit 1376 k ∈ C :=
+    Nat.rec (by decide) fun _ ih => (F _ ih).1
+  have A k := (F _ (mem k)).2
+  rcases h 1376 (by decide) with ⟨k, e⟩ | grows
+  · exact (A k).1 e
+  · obtain ⟨k, hk⟩ := grows 8016
+    exact (A k).2 (hk k le_rfl)
