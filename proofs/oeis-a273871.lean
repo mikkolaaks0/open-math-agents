@@ -1,16 +1,17 @@
 import OMAStatements.S_oeis_a273871
 
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/5025b3f8e79da786ef6c4bf1a519a5bb3d6066c0/proofs/oeis-a273871.lean (via LTS Wiki)
+-- The second modulus is the Fermat number F_(m+1), one factor of F_(2^m+1) - 2.
+open Nat Finset in
 theorem OMA.solution : type_of% @OMA.S_oeis_a273871.main := by
-  refine ⟨fun p => ⟨?_, fun ⟨hp, h⟩ => ⟨hp, by simpa using h 1⟩⟩, ?_⟩
-  · rintro ⟨hp, hd⟩
-    refine ⟨hp, fun k => ?_⟩
-    rw [← pow_mul, mul_comm, pow_mul]
-    exact hd.trans (Nat.sub_one_dvd_pow_sub_one _ _)
-  · intro m hm
-    refine ⟨hm, ?_⟩
-    simp only [Nat.fermatNumber, Nat.add_sub_cancel]
-    rw [← pow_mul 2, ← pow_succ, show (4 : ℕ) = 2 ^ 2 by decide, ← pow_mul]
-    have h : m + 1 ≤ 2 ^ m := Nat.lt_two_pow_self
-    refine (dvd_mul_right (2 ^ 2 ^ (m + 1) + 1) (2 ^ 2 ^ (m + 1) - 1)).trans ?_
-    rw [← Nat.sq_sub_sq, one_pow, ← pow_mul, mul_comm _ 2]
-    exact Nat.pow_sub_one_dvd_pow_sub_one 2 (Nat.mul_dvd_mul_left 2 (Nat.pow_dvd_pow 2 h))
+  refine ⟨fun p => ⟨fun ⟨hp,d⟩ => ⟨hp, fun k =>
+    pow_right_comm 4 _ k ▸ d.trans (Nat.sub_one_dvd_pow_sub_one _ k)⟩,
+    fun ⟨hp,d⟩ => ⟨hp, pow_one 4 ▸ d 1⟩⟩, fun m hm => ⟨hm, ?_⟩⟩
+  rw [← fermatNumber_succ]
+  have d := dvd_prod_of_mem fermatNumber
+    (mem_range.mpr (succ_lt_succ (m.lt_two_pow_self)))
+  rw [prod_fermatNumber] at d
+  unfold fermatNumber at d ⊢
+  rw [pow_succ' 2 (2 ^ m), pow_mul] at d
+  rw [Nat.add_sub_cancel]
+  exact d

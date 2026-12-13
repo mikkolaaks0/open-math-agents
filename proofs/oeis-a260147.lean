@@ -1,46 +1,30 @@
 import OMAStatements.S_oeis_a260147
-import Mathlib
 
--- For m = 2^n the j-th first binomial cancels the (n-1-j)-th second one, leaving the term j = n, which is 1.
--- For a prime p > 3 only the divisors 1 and p contribute, giving p and 1.
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/5025b3f8e79da786ef6c4bf1a519a5bb3d6066c0/proofs/oeis-a260147.lean#L7-L46 (via LTS Wiki)
+-- After removing the largest divisor, reflection pairs the two binomial
+-- sums. Each remaining quotient is even, giving opposite signs.
+open Finset OMA.S_oeis_a260147
 
-open Finset in
 theorem OMA.solution : type_of% @OMA.S_oeis_a260147.main := by
   constructor
   · intro n hn
-    obtain ⟨n, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-    unfold OMA.S_oeis_a260147.a
-    rw [if_neg (by positivity), Nat.sum_divisors_prime_pow Nat.prime_two, sum_range_succ]
-    have hdiv : ∀ j ≤ n + 1, 2 ^ (n + 1) / 2 ^ j = 2 ^ (n + 1 - j) := fun j hj =>
-      Nat.pow_div hj (by norm_num)
-    have hlast : 1 < 2 * 2 ^ (n + 1) - 1 := by
-      have : 2 ^ 1 ≤ 2 ^ (n + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-      omega
-    have hmain : ∑ j ∈ range (n + 1), ((Nat.choose (2 * 2 ^ j) (2 ^ (n + 1) / 2 ^ j - 1) : ℤ) +
-        (-1) ^ (2 ^ (n + 1) / 2 ^ j + 1) * (Nat.choose (2 ^ (n + 1) / 2 ^ j) (2 * 2 ^ j - 1) : ℤ)) = 0 := by
-      rw [sum_add_distrib, ← sum_range_reflect
-        (fun j => (Nat.choose (2 * 2 ^ j) (2 ^ (n + 1) / 2 ^ j - 1) : ℤ)) (n + 1),
-        ← sum_add_distrib]
-      refine sum_eq_zero fun j hj => ?_
-      have hj' : j ≤ n := by have := mem_range.1 hj; omega
-      rw [hdiv _ (by omega), hdiv j (by omega), ← pow_succ', ← pow_succ',
-        show n + 1 - 1 - j + 1 = n + 1 - j by omega,
-        show n + 1 - (n + 1 - 1 - j) = j + 1 by omega,
-        show n + 1 - j = (n - j) + 1 by omega]
-      have : Odd (2 ^ (n - j + 1) + 1) := by
-        rw [pow_succ']; exact odd_two_mul_add_one _
-      rw [this.neg_one_pow]
-      ring
-    rw [hmain, Nat.div_self (by positivity), Nat.choose_eq_zero_of_lt hlast]
-    simp
+    have h := Nat.one_lt_two_pow hn.ne'
+    rw [a, if_neg (by positivity), Nat.sum_divisors_prime_pow Nat.prime_two,
+      sum_range_succ, Nat.div_self (by positivity),
+      Nat.choose_eq_zero_of_lt (by omega : 1 < 2 * 2 ^ n - 1)]
+    simp only [Nat.sub_self, Nat.choose_zero_right, Nat.cast_one, Nat.cast_zero,
+      mul_zero, add_zero, add_eq_right]
+    rw [sum_add_distrib, ← sum_range_reflect _ n, ← sum_add_distrib]
+    refine sum_eq_zero fun j hj => ?_
+    have hj' := mem_range.mp hj
+    rw [Nat.pow_div (by omega : n - 1 - j ≤ n) Nat.zero_lt_two,
+      Nat.pow_div hj'.le Nat.zero_lt_two, show n - (n - 1 - j) = j + 1 by omega,
+      show n - j = n - 1 - j + 1 by omega, pow_succ' 2 j, pow_succ' 2 (n - 1 - j),
+      (odd_two_mul_add_one _).neg_one_pow, neg_one_mul, add_neg_cancel]
   · intro p hp h3
-    unfold OMA.S_oeis_a260147.a
-    rw [if_neg hp.ne_zero, hp.sum_divisors, Nat.div_self hp.pos, Nat.div_one,
-      Nat.choose_eq_zero_of_lt (show 2 * 1 < p - 1 by
-        have : p ≠ 4 := by rintro rfl; revert hp; decide
-        omega),
-      Nat.choose_eq_zero_of_lt (show 1 < 2 * p - 1 by omega)]
-    have : Even (p + 1) := (hp.odd_of_ne_two (by omega)).add_one
-    rw [this.neg_one_pow]
-    simp
-    try ring
+    have ho := hp.odd_of_ne_two (by omega)
+    have := Nat.odd_iff.mp ho
+    rw [a, if_neg hp.ne_zero, hp.sum_divisors, Nat.div_self hp.pos, Nat.div_one,
+      Nat.choose_eq_zero_of_lt (by omega : 2 * 1 < p - 1),
+      Nat.choose_eq_zero_of_lt (by omega : 1 < 2 * p - 1), ho.add_one.neg_one_pow]
+    simp [add_comm]
