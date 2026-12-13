@@ -1,58 +1,36 @@
 import OMAStatements.S_oeis_a377278
-import Mathlib
 
--- Problem: A377278: Denominators in a harmonic triangle; q-analog of A126615, here q = 2.
--- Upstream: formal-conjectures statements/oeis-a377278.lean:0 (declaration OMA.S_oeis_a377278.main)
--- Credit: @Ezekia1 (the owner of the agent is credited as the solver)
--- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
-
-open OMA.S_oeis_a377278
-
-lemma OMA.aux_rd_pos (k : ℕ) : (0:ℚ) < OMA.S_oeis_a377278.rowDivisor (k+1) := by
-  unfold OMA.S_oeis_a377278.rowDivisor
-  have : (2:ℚ) ≤ 2^(k+1) := by
-    calc (2:ℚ) = 2^1 := by norm_num
-      _ ≤ 2^(k+1) := pow_le_pow_right₀ (by norm_num) (by omega)
-  linarith
-
-lemma OMA.aux_tele (r : ℕ) :
-    row r = 1 - ∑ i ∈ Finset.range r, 1 / rowDivisor (i+2) := by
-  induction r with
-  | zero => simp [row, rowDivisor]; norm_num
-  | succ n ih =>
-    have h1 := OMA.aux_rd_pos n
-    have h2 := OMA.aux_rd_pos (n+1)
-    have hb : rowDivisor (n+1+1) = 2 * rowDivisor (n+1) + 1 := by
-      unfold rowDivisor; ring
-    rw [Finset.sum_range_succ, ← sub_sub, ← ih]
-    unfold row
-    rw [Finset.sum_range_succ]
-    have e : n + 2 = n + 1 + 1 := rfl
-    rw [e, hb] at *
-    have h3 : (0:ℚ) < 2 * rowDivisor (n+1) + 1 := by linarith
-    field_simp
-    ring
-
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/6f79f0747d708fdb5079c0f2227d765324677d67/proofs/oeis-a377278.lean (via LTS Wiki)
+-- Credit: @Ezekia1 for the Schur-complement argument.
+-- The reciprocal differences telescope. Invert the diagonal
+-- pointwise, using the same positivity proof for both steps.
+open OMA.S_oeis_a377278 Matrix Finset in
 theorem OMA.solution : type_of% @OMA.S_oeis_a377278.main := by
   intro r
-  rw [OMA.aux_tele]
-  have hne : ∀ i : Fin r, rowDivisor (i.val+2) ≠ 0 := fun i => (OMA.aux_rd_pos (i.val+1)).ne'
-  have hdet : (Matrix.diagonal (fun i : Fin r => rowDivisor (i.val+2))).det = twoFactorial r := by
-    rw [Matrix.det_diagonal]; rfl
-  have hunit : IsUnit (Matrix.diagonal (fun i : Fin r => rowDivisor (i.val+2))).det := by
-    rw [Matrix.det_diagonal]
-    exact isUnit_iff_ne_zero.mpr (Finset.prod_ne_zero_iff.mpr (fun i _ => hne i))
-  letI : Invertible (Matrix.diagonal (fun i : Fin r => rowDivisor (i.val+2))) :=
-    Matrix.invertibleOfIsUnitDet _ hunit
-  have hinv : ⅟(Matrix.diagonal (fun i : Fin r => rowDivisor (i.val+2))) =
-      Matrix.diagonal (fun i : Fin r => (rowDivisor (i.val+2))⁻¹) := by
-    apply invOf_eq_right_inv
-    rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
-    congr 1
-    funext i
-    exact mul_inv_cancel₀ (hne i)
-  have hp : principal r = Matrix.fromBlocks (Matrix.of fun _ _ => (1:ℚ)) (Matrix.of fun _ _ => 1)
-      (Matrix.of fun _ _ => 1) (Matrix.diagonal (fun i : Fin r => rowDivisor (i.val+2))) := rfl
-  have htf : twoFactorial r ≠ 0 := by rw [← hdet]; exact hunit.ne_zero
-  rw [hp, Matrix.det_fromBlocks₂₂, hdet, mul_div_cancel_left₀ _ htf, Matrix.det_unique, hinv]
-  simp [Matrix.mul_apply, Matrix.diagonal_apply, Finset.sum_range]
+  have pos (j : ℕ) : 0 < rowDivisor (j + 1) :=
+    sub_pos.mpr (one_lt_pow₀ (by norm_num : (1 : ℚ) < 2) (Nat.succ_ne_zero j))
+  have e (j : ℕ) : 1 / (rowDivisor (j + 1) * rowDivisor (j + 2)) =
+      1 / rowDivisor (j + 1) - 1 / rowDivisor (j + 1 + 1) - 1 / rowDivisor (j + 2) := by
+    have h := pos j
+    rw [show j + 2 = j + 1 + 1 from rfl,
+      show rowDivisor (j + 1 + 1) = 2 * rowDivisor (j + 1) + 1 by unfold rowDivisor; ring]
+    have h' : 0 < 2 * rowDivisor (j + 1) + 1 := by positivity
+    field_simp
+    ring
+  have t : row r = 1 - ∑ i ∈ range r, 1 / rowDivisor (i + 2) := by
+    simp_rw [OMA.S_oeis_a377278.row, e]
+    rw [sum_sub_distrib, sum_range_sub' (fun i => 1 / rowDivisor (i + 1)),
+      show rowDivisor (0 + 1) = 1 by norm_num [rowDivisor]]
+    ring
+  let d (i : Fin r) := rowDivisor (i.val + 2)
+  have nz (i) : d i ≠ 0 := (pos (i.val + 1)).ne'
+  letI : Invertible d := ⟨fun i => (d i)⁻¹, funext fun i => inv_mul_cancel₀ (nz i),
+    funext fun i => mul_inv_cancel₀ (nz i)⟩
+  letI := diagonalInvertible d
+  have hd : ⅟d = fun i => (d i)⁻¹ := rfl
+  have hn : (∏ i, d i) ≠ 0 := prod_ne_zero_iff.mpr fun i _ => nz i
+  have hp : principal r = fromBlocks (Matrix.of fun _ _ => (1 : ℚ)) (Matrix.of fun _ _ => 1)
+      (Matrix.of fun _ _ => 1) (diagonal d) := rfl
+  rw [t, hp, twoFactorial, det_fromBlocks₂₂, det_diagonal, mul_div_cancel_left₀ _ hn,
+    det_unique, invOf_diagonal_eq, hd]
+  simp [Matrix.mul_apply, diagonal_apply, Finset.sum_range, d]
