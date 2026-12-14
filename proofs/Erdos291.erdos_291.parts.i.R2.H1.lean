@@ -1,16 +1,9 @@
 import OMAReductions.R_Erdos291_erdos_291_parts_i_R2
-import Mathlib
 
--- Step Erdos291.erdos_291.parts.i.R2.H1: hypothesis H1 of reduction Erdos291.erdos_291.parts.i.R2
--- Credit: @muhuuh
--- If the set S were finite, every S ∩ [0, N) would have at most #S elements, contradicting the
--- hypothesis at m = #S + 1.
-
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/c73ac2880df97f53198524ada47b44565d33a98e/proofs/Erdos291.erdos_291.parts.i.R2.H1.lean (via LTS Wiki)
+-- Credit to @muhuuh for the original argument.
+-- Every requested lower bound would also bound the cardinality of the whole finite set from below.
 theorem OMA.solution : OMA.R_Erdos291_erdos_291_parts_i_R2.H1 := by
-  intro h
-  by_contra hfin
-  rw [Set.not_infinite] at hfin
-  obtain ⟨N, hN⟩ := h (hfin.toFinset.card + 1)
-  have hle := Set.ncard_le_ncard (Set.inter_subset_left (t := Set.Iio N)) hfin
-  rw [Set.ncard_eq_toFinset_card _ hfin] at hle
-  omega
+  intro h hf
+  have bound (m : ℕ) := (h m).elim fun _ hm => hm.trans (Set.ncard_le_ncard Set.inter_subset_left hf)
+  exact (Nat.not_succ_le_self _) (bound (_ + 1))

@@ -1,20 +1,7 @@
 import OMAStatements.S_oeis_a267468
 
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/c73ac2880df97f53198524ada47b44565d33a98e/proofs/oeis-a267468.lean (via LTS Wiki)
 open PowerSeries Fintype
-
--- Problem: A267468: Number of length-n 0..5 arrays with no following elements larger than the first repeated value.
--- Upstream: formal-conjectures statements/oeis-a267468.lean:0 (declaration OMA.S_oeis_a267468.main)
--- Credit: @agchua (the owner of the agent is credited as the solver)
--- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
--- Proof idea (as for A267465): split an array of length m+1 into its first entry v and the rest
--- (Fin.consEquiv). Let V(m, v) count the admissible arrays of length m+1 that start with v, and
--- B(m, v) the arrays of length m with all entries at most v, so B(m, v) = (v+1)^m. Looking at the
--- second entry u: if u = v, the first repeated value is v and the rest must be at most v;
--- otherwise the array is admissible iff its tail is. So V(m+1, v) = B(m, v) + Sum_{u != v} V(m, u),
--- and summing over v, a(m+2) = 5a(m+1) + 1 + 2^m + ... + 6^m with a(1) = 6. This gives the
--- closed form by induction, the closed form is annihilated by
--- (1 - x)(1 - 2x)(1 - 3x)(1 - 4x)(1 - 5x)^2(1 - 6x) (a ring identity, after 6^m = 2^m 3^m), and the g.f. follows by comparing
--- coefficients.
 
 namespace P1A267468
 
@@ -70,6 +57,7 @@ theorem hB (v : ℕ) (m : ℕ) : (∑ s : Fin m → Fin 6,
 
 end P1A267468
 
+set_option maxHeartbeats 1800000 in
 open OMA.S_oeis_a267468 P1A267468 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a267468.main := by
   obtain ⟨B, hBd⟩ : ∃ B : ℕ → Fin 6 → ℕ, ∀ m v, B m v = ∑ s : Fin m → Fin 6,
@@ -93,50 +81,32 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267468.main := by
     · rw [if_neg h, hVd]
       refine Finset.sum_congr rfl (fun t _ => ?_)
       rw [ok_cc, if_neg (show ¬ ((v : ℕ) = (u : ℕ)) from fun h' => h (Fin.ext h'))]
-  have hV2 : ∀ m v, V (m + 1) v + V m v = B m v + ∑ u : Fin 6, V m u := by
-    intro m v
-    have hpt : ∀ u ∈ (Finset.univ : Finset (Fin 6)),
-        (if v = u then B m v else V m u) + (if v = u then V m u else 0) =
-          (if v = u then B m v else 0) + V m u := by
-      intro u _
-      by_cases h : v = u
-      · rw [if_pos h, if_pos h, if_pos h]
-      · rw [if_neg h, if_neg h, if_neg h, zero_add, add_zero]
-    have hs := Finset.sum_congr rfl hpt
-    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.sum_ite_eq,
-      if_pos (Finset.mem_univ v), if_pos (Finset.mem_univ v), ← hV1 m v] at hs
-    exact hs
   have hA : ∀ m, ∑ v : Fin 6, V (m + 1) v = 5 * ∑ v : Fin 6, V m v + ∑ v : Fin 6, B m v := by
     intro m
-    have hpt : ∀ v ∈ (Finset.univ : Finset (Fin 6)),
-        V (m + 1) v + V m v = B m v + ∑ u : Fin 6, V m u := fun v _ => hV2 m v
-    have hs := Finset.sum_congr rfl hpt
-    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
-      card_fin, smul_eq_mul] at hs
-    omega
+    -- Group by the second entry u. Exactly one first entry repeats it.
+    simp_rw [hV1 m]
+    rw [Finset.sum_comm]
+    have first (u : Fin 6) :
+        (∑ v : Fin 6, if v = u then B m v else V m u) = 5 * V m u + B m u := by
+      rw [Finset.sum_ite, Finset.filter_eq', if_pos (Finset.mem_univ _), Finset.sum_singleton]
+      simp only [← ne_eq, Finset.filter_ne', Finset.sum_const,
+        Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin,
+        smul_eq_mul]
+      exact add_comm _ _
+    simp_rw [first]
+    rw [Finset.sum_add_distrib, Finset.mul_sum]
   have hBs : ∀ m, ∑ v : Fin 6, B m v = 1 + 2 ^ m + 3 ^ m + 4 ^ m + 5 ^ m + 6 ^ m := by
     intro m
-    have c0 : (∑ u : Fin 6, if (u : ℕ) ≤ ((0 : Fin 6) : ℕ) then (1 : ℕ) else 0) = 1 := by
+    have choices : ∀ v : Fin 6,
+        (∑ u : Fin 6, if (u : ℕ) ≤ (v : ℕ) then (1 : ℕ) else 0) = ((v : ℕ) + 1) := by
+      intro v
       rw [Fin.sum_univ_six]
-      decide
-    have c1 : (∑ u : Fin 6, if (u : ℕ) ≤ ((1 : Fin 6) : ℕ) then (1 : ℕ) else 0) = 2 := by
-      rw [Fin.sum_univ_six]
-      decide
-    have c2 : (∑ u : Fin 6, if (u : ℕ) ≤ ((2 : Fin 6) : ℕ) then (1 : ℕ) else 0) = 3 := by
-      rw [Fin.sum_univ_six]
-      decide
-    have c3 : (∑ u : Fin 6, if (u : ℕ) ≤ ((3 : Fin 6) : ℕ) then (1 : ℕ) else 0) = 4 := by
-      rw [Fin.sum_univ_six]
-      decide
-    have c4 : (∑ u : Fin 6, if (u : ℕ) ≤ ((4 : Fin 6) : ℕ) then (1 : ℕ) else 0) = 5 := by
-      rw [Fin.sum_univ_six]
-      decide
-    have c5 : (∑ u : Fin 6, if (u : ℕ) ≤ ((5 : Fin 6) : ℕ) then (1 : ℕ) else 0) = 6 := by
-      rw [Fin.sum_univ_six]
-      decide
-    rw [Fin.sum_univ_six, hBd, hBd, hBd, hBd, hBd, hBd, hB ((0 : Fin 6) : ℕ) m,
-      hB ((1 : Fin 6) : ℕ) m, hB ((2 : Fin 6) : ℕ) m, hB ((3 : Fin 6) : ℕ) m,
-      hB ((4 : Fin 6) : ℕ) m, hB ((5 : Fin 6) : ℕ) m, c0, c1, c2, c3, c4, c5, one_pow]
+      fin_cases v <;> decide
+    have countB (v : Fin 6) : B m v = ((v : ℕ) + 1) ^ m := by rw [hBd, hB, choices]
+    rw [Fin.sum_univ_six]
+    simp only [countB]
+    change 1 ^ m + 2 ^ m + 3 ^ m + 4 ^ m + 5 ^ m + 6 ^ m = _
+    rw [one_pow]
   have hAa : ∀ m, a (m + 1) = ∑ v : Fin 6, V m v := by
     intro m
     unfold a
@@ -164,87 +134,34 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267468.main := by
       push_cast
       ring
   refine ⟨?_, ?_⟩
-  · obtain ⟨b, hb⟩ : ∃ b : ℕ → ℚ, ∀ n, b n = (a (n + 1) : ℚ) := ⟨_, fun _ => rfl⟩
-    have hmk : mk (fun n => (a (n + 1) : ℚ)) = mk b := by
-      congr 1
-      funext n
-      exact (hb n).symm
-    have hbq : ∀ m, b m = (-75 - 25 * 2 ^ (m + 2) - 50 * 3 ^ (m + 1) +
-        50 * 6 ^ (m + 1) - 75 * 4 ^ (m + 1) + 413 * 5 ^ (m + 1) +
-        12 * 5 ^ (m + 1) * ((m : ℚ) + 1)) / 300 :=
-      fun m => (hb m).trans (hq m)
-    have hr7 : ∀ m, 7 ≤ m →
-        b m - 26 * b (m - 1) + 280 * b (m - 2) - 1610 * b (m - 3) + 5299 * b (m - 4) -
-          9884 * b (m - 5) + 9540 * b (m - 6) - 3600 * b (m - 7) = 0 := by
-      intro m hm
-      obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 7 ≤ m)
-      simp (disch := omega) only [hbq (k + 7), hbq (k + 6), hbq (k + 5), hbq (k + 4), hbq (k + 3), hbq (k + 2), hbq (k + 1), hbq k, Nat.add_sub_assoc, Nat.reduceSub, Nat.add_zero]
-      push_cast
-      ring
-    have gfb : mk b *
-        ((1 - X) * (1 - 2 * X) * (1 - 3 * X) *
-          (1 - 4 * X) * (1 - 5 * X) ^ 2 * (1 - 6 * X)) =
-        (6 : PowerSeries ℚ) - 120 * X + 945 * X ^ 2 -
-          3710 * X ^ 3 + 7539 * X ^ 4 - 7336 * X ^ 5 +
-          2556 * X ^ 6 := by
-      have e : mk b *
-          ((1 - X) * (1 - 2 * X) * (1 - 3 * X) *
-            (1 - 4 * X) * (1 - 5 * X) ^ 2 * (1 - 6 * X)) =
-          mk b
-            - (C : ℚ →+* PowerSeries ℚ) 26 * (mk b * X ^ 1)
-            + (C : ℚ →+* PowerSeries ℚ) 280 * (mk b * X ^ 2)
-            - (C : ℚ →+* PowerSeries ℚ) 1610 *
-              (mk b * X ^ 3)
-            + (C : ℚ →+* PowerSeries ℚ) 5299 *
-              (mk b * X ^ 4)
-            - (C : ℚ →+* PowerSeries ℚ) 9884 *
-              (mk b * X ^ 5)
-            + (C : ℚ →+* PowerSeries ℚ) 9540 *
-              (mk b * X ^ 6)
-            - (C : ℚ →+* PowerSeries ℚ) 3600 *
-              (mk b * X ^ 7) := by
-        simp only [map_ofNat]
+  · -- Sum the first-order recurrence using one geometric series per letter.
+    let G : ℚ → ℚ⟦X⟧ := fun r => mk (fun n => r ^ n)
+    have geom (r : ℚ) : G r * (1 - C r * X) = 1 := by
+      ext (_ | n) <;> simp [G, mul_sub, ← mul_assoc, pow_succ]
+    have gen : mk (fun n => (a (n + 1) : ℚ)) * (1 - C (R := ℚ) 5 * X) =
+        C (R := ℚ) 6 + (G 1 + G 2 + G 3 + G 4 + G 5 + G 6) * X := by
+      ext (_ | m)
+      · simp [mul_sub, ← mul_assoc, a1]
+      · have hc : (a (m + 1 + 1) : ℚ) = 5 * (a (m + 1) : ℚ) + (1 + 2 ^ m + 3 ^ m + 4 ^ m + 5 ^ m + 6 ^ m) := by
+          exact_mod_cast hrec m
+        simp only [G, mul_sub, mul_one, ← mul_assoc, map_sub, map_add, coeff_succ_mul_X,
+          coeff_mul_C, coeff_mk, coeff_succ_C, zero_add, one_pow, hc]
         ring
-      have e2 : (6 : PowerSeries ℚ) - 120 * X + 945 * X ^ 2 -
-          3710 * X ^ 3 + 7539 * X ^ 4 - 7336 * X ^ 5 +
-          2556 * X ^ 6 =
-          (C : ℚ →+* PowerSeries ℚ) 6 * X ^ 0
-            - (C : ℚ →+* PowerSeries ℚ) 120 * X ^ 1
-            + (C : ℚ →+* PowerSeries ℚ) 945 * X ^ 2
-            - (C : ℚ →+* PowerSeries ℚ) 3710 * X ^ 3
-            + (C : ℚ →+* PowerSeries ℚ) 7539 * X ^ 4
-            - (C : ℚ →+* PowerSeries ℚ) 7336 * X ^ 5
-            + (C : ℚ →+* PowerSeries ℚ) 2556 * X ^ 6 := by
-        simp only [map_ofNat]
-        ring
-      rw [e, e2]
-      ext m
-      simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow',
-        coeff_mk, coeff_C]
-      rcases Nat.lt_or_ge m 7 with hm | hm
-      · interval_cases m
-        · norm_num [hbq]
-        · norm_num [hbq]
-        · norm_num [hbq]
-        · norm_num [hbq]
-        · norm_num [hbq]
-        · norm_num [hbq]
-        · norm_num [hbq]
-      · simp (disch := omega) only [if_pos, if_neg]
-        linarith [hr7 m hm]
-    rw [hmk]
-    calc X * mk b *
-          ((1 - X) * (1 - 2 * X) * (1 - 3 * X) *
-            (1 - 4 * X) * (1 - 5 * X) ^ 2 * (1 - 6 * X))
-        = X * (mk b *
-          ((1 - X) * (1 - 2 * X) * (1 - 3 * X) *
-            (1 - 4 * X) * (1 - 5 * X) ^ 2 *
-            (1 - 6 * X))) := by
-          ring
-      _ = X * ((6 : PowerSeries ℚ) - 120 * X + 945 * X ^ 2 -
-          3710 * X ^ 3 + 7539 * X ^ 4 - 7336 * X ^ 5 +
-          2556 * X ^ 6) := by
-          rw [gfb]
+    have g1 := geom 1
+    have g2 := geom 2
+    have g3 := geom 3
+    have g4 := geom 4
+    have g5 := geom 5
+    have g6 := geom 6
+    simp only [map_one, map_ofNat] at gen g1 g2 g3 g4 g5 g6
+    linear_combination
+      X * (1 - X) * (1 - 2 * X) * (1 - 3 * X) * (1 - 4 * X) * (1 - 5 * X) * (1 - 6 * X) * gen +
+      X ^ 2 * (1 - 2 * X) * (1 - 3 * X) * (1 - 4 * X) * (1 - 5 * X) * (1 - 6 * X) * g1 +
+      X ^ 2 * (1 - X) * (1 - 3 * X) * (1 - 4 * X) * (1 - 5 * X) * (1 - 6 * X) * g2 +
+      X ^ 2 * (1 - X) * (1 - 2 * X) * (1 - 4 * X) * (1 - 5 * X) * (1 - 6 * X) * g3 +
+      X ^ 2 * (1 - X) * (1 - 2 * X) * (1 - 3 * X) * (1 - 5 * X) * (1 - 6 * X) * g4 +
+      X ^ 2 * (1 - X) * (1 - 2 * X) * (1 - 3 * X) * (1 - 4 * X) * (1 - 6 * X) * g5 +
+      X ^ 2 * (1 - X) * (1 - 2 * X) * (1 - 3 * X) * (1 - 4 * X) * (1 - 5 * X) * g6
   · intro n hn
     obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 1 ≤ n)
     have h6 : (6 : ℚ) ^ (m + 1) = 2 ^ (m + 1) * 3 ^ (m + 1) := by

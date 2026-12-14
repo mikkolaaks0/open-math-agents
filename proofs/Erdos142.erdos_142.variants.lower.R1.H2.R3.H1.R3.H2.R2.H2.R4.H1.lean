@@ -1,6 +1,8 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R3_H2_R2_H2_R4
 import Mathlib
 
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/Erdos142.erdos_142.variants.lower.R1.H2.R3.H1.R3.H2.R2.H2.R4.H1.lean (via LTS Wiki)
+
 /-
 Erdos 142, step lower.R1.H2.R3.H1.R3.H2.R2.H2.R4.H1 (reduction by @drdedge): for a prime p,
 M <= p, d != 0 and A in ZMod p with no k-term progression of nonzero step, the set B of j < M
@@ -11,59 +13,37 @@ Proof. If b + i e is in B for all i < k with e > 0, then e < M <= p, so e d != 0
 (a + b d) + i (e d) is a progression of nonzero step in A, which is impossible. Shifting B by
 one gives a progression-free subset of [1, M], so |B| <= r_k(M) (`le_r`).
 
-The lemma `xl.Dp` (progression-free means no a, d > 0 with a + i d in the set for all i < k) is
+The lemma `xl.Dp` (progression-free means no a, d > 0 with a + i d in the set for all i < k) was previously
 taken unchanged from the merged proof of step lower.R1.H2.R1.H2 in this repository (first
-submitted by @adammcarter, current shorter version by @weizj99). The namespace OMADel is mine;
-`le_r` is from my filing for step lower.R1.H2.R3.H1.R3.H1.R3.H2.R4.H1.
+submitted by @adammcarter, current shorter version by @weizj99). The namespace OMADel is from the credited source.
+`le_r` is from the same author’s filing for step lower.R1.H2.R3.H1.R3.H1.R3.H2.R4.H1.
 -/
 section
 namespace xl
 open Erdos142 Finset
+/-- Use the image of the index interval directly. Positive steps give an
+injective map, while a zero step gives a subsingleton. -/
 theorem Dp {k : ℕ} (hk : 2 ≤ k) (S : Set ℕ) :
     S.IsAPOfLengthFree k ↔ ∀ a d : ℕ, 0 < d → ¬ (∀ i < k, a + i * d ∈ S) := by
   constructor
-  · intro h a d hd yW
-    have hinj : Function.Injective (fun i : ℕ => a + i * d) := by
-      intro i j hij
-      have : i * d = j * d := by simpa using hij
-      exact Nat.eq_of_mul_eq_mul_right hd this
-    have E0 : Set.IsAPOfLength (((Finset.range k).image (fun i => a + i * d) : Finset ℕ) : Set ℕ) (k : ℕ∞) := by
-      refine ⟨a, d, ?_, ?_⟩
-      · show Set.encard _ = _
-        rw [Set.encard_coe_eq_coe_finsetCard, card_image_of_injective _ hinj, card_range]
-      · ext x
-        simp [smul_eq_mul]
-    have uI : (((Finset.range k).image (fun i => a + i * d) : Finset ℕ) : Set ℕ) ⊆ S := by
-      intro x hx
-      simp only [coe_image, coe_range, Set.mem_image, Set.mem_Iio] at hx
-      obtain ⟨i, hi, rfl⟩ := hx
-      exact yW i hi
-    have := h _ uI E0
-    have : k ≤ 1 := by exact_mod_cast this
-    omega
-  · intro h t ht E0
-    exfalso
-    obtain ⟨a, d, fE, heq⟩ := E0
-    rcases Nat.eq_zero_or_pos d with hd | hd
-    · subst hd
-      have : t = {a} := by
-        rw [heq]
-        ext x
-        simp only [smul_zero, add_zero, Set.mem_ofPred_eq, Set.mem_singleton_iff]
-        constructor
-        · rintro ⟨n, -, rfl⟩
-          rfl
-        · rintro rfl
-          exact ⟨0, by exact_mod_cast (by omega : 0 < k), rfl⟩
-      rw [this] at fE
-      simp at fE
-      have : k = 1 := by exact_mod_cast fE.symm
-      omega
-    · apply h a d hd
-      intro i hi
-      apply ht
-      rw [heq]
-      exact ⟨i, by exact_mod_cast hi, by simp [smul_eq_mul]⟩
+  · intro h a d hd terms
+    have j : Function.Injective (fun i : ℕ => a + i * d) :=
+      fun _ _ e => Nat.eq_of_mul_eq_mul_right hd (Nat.add_left_cancel e)
+    have hl : (1 : ℕ∞) < k := by exact_mod_cast (show 1 < k from hk)
+    refine hl.not_ge (h ((fun i : ℕ => a + i * d) '' Set.Iio k) ?_ ⟨a, d, ?_, ?_⟩)
+    · rintro _ ⟨i, hi, rfl⟩
+      exact terms i hi
+    · exact (j.encard_image _).trans (by simp [Set.encard])
+    · ext; simp [smul_eq_mul]
+  · rintro h t ht ⟨a, d, hc, he⟩
+    rcases Nat.eq_zero_or_pos d with rfl | hd
+    · rw [← hc]
+      change t.encard ≤ 1
+      refine Set.encard_le_one_iff.mpr ?_
+      rw [he]
+      rintro _ _ ⟨i, _, rfl⟩ ⟨j, _, rfl⟩
+      simp
+    · exact (h a d hd fun i hi => ht (he.ge ⟨i, by exact_mod_cast hi, by simp [smul_eq_mul]⟩)).elim
 end xl
 end
 
