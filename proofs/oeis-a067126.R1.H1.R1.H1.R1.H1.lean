@@ -1,96 +1,39 @@
 import OMAReductions.R_oeis_a067126_R1_H1_R1_H1_R1
 
-namespace OMA.P067126
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/c73ac2880df97f53198524ada47b44565d33a98e/proofs/oeis-a067126.R1.H1.R1.H1.R1.H1.lean (via LTS Wiki)
+open Nat
 
-def pl : ℕ → ℕ → ℕ → Bool
-  | 0, x, d => Nat.blt x (d * d)
-  | f + 1, x, d => Nat.blt x (d * d) || (Nat.blt 0 (x % d) && pl f x (d + 2))
+-- Source: https://github.com/lefttosolve2/open-math-agents/pull/190521
+-- A single factorial gcd excludes all candidate divisors up to the square root.
+private def Q (p : ℕ) : Bool :=
+  Nat.blt 1 p && Nat.blt p 1002001 && Nat.beq (p.gcd (min 1000 (p-1))!) 1
 
-theorem pl_sound : ∀ f x d, pl f x d = true → ∀ m, d ≤ m → m * m ≤ x → m % 2 = d % 2 → x % m ≠ 0 := by
-  intro f
-  induction f with
-  | zero =>
-    intro x d h m hm hmx _
-    simp only [pl, Nat.blt_eq] at h
-    nlinarith [Nat.mul_le_mul hm hm]
-  | succ f ih =>
-    intro x d h m hm hmx hpar
-    simp only [pl, Bool.or_eq_true, Nat.blt_eq, Bool.and_eq_true] at h
-    rcases h with h | ⟨h1, h2⟩
-    · nlinarith [Nat.mul_le_mul hm hm]
-    · rcases Nat.eq_or_lt_of_le hm with rfl | hlt
-      · omega
-      · exact ih x (d + 2) h2 m (by omega) hmx (by omega)
+private theorem sound {p : ℕ} (h : Q p) : p.Prime := by
+  simp [Q] at h
+  by_contra hp
+  have v := (coprime_factorial_iff (m := p) (n := min 1000 (p-1)) (by omega)).1 h.2
+  have w := le_sqrt'.2 (minFac_sq_le_self (by omega) hp)
+  have : p.sqrt < 1001 := sqrt_lt'.2 h.1.2
+  have := sqrt_lt_self h.1.1
+  omega
 
-def pB (x : ℕ) : Bool := Nat.beq x 2 || (Nat.blt 2 x && Nat.blt 0 (x % 2) && pl 2000 x 3)
+-- The kth digit gives an odd offset above n(n-1)+1, for n=2k+5.
+-- All interval bounds and all gcds are checked in the kernel.
+private def D : ℕ := 103262206693655006207721999768527994599137381630303846190666958099927842341004875093963102068189880597933140071198345391754692115557857198234480366171952527743263124634918527517803440570203522695209036543389398866805266352078038690341571910541536367148627929034226794509324280381118489711190228266743585762582924333509188509920830519821513328960311985116943517456551280571301892653495145091944407234207846264525702507382709616055076990600477809677948447012805338397348779182306718131474070884198909182390495242815154007249721966784847812130005761900492257263141668769600713025067367693468715891201599436865350818248720078609093948205958558655224112924214998171985653478372591128533301454617219511612624078621899834562766938850853078286077444415369898528264137889465746412816547867044588789586356861174741628197212436772156397226757969548450005050
 
-theorem pB_sound {x : ℕ} (h : pB x = true) : x.Prime := by
-  simp only [pB, Bool.or_eq_true, Nat.beq_eq, Bool.and_eq_true, Nat.blt_eq] at h
-  rcases h with rfl | ⟨⟨h1, h2⟩, h3⟩
-  · exact Nat.prime_two
-  · by_contra hp
-    have h4 := Nat.minFac_prime (show x ≠ 1 by omega)
-    have hs := Nat.minFac_sq_le_self (show 0 < x by omega) hp
-    have hd := Nat.minFac_dvd x
-    have hodd : x.minFac % 2 = 1 := by
-      rcases h4.eq_two_or_odd with h5 | h5
-      · rw [h5] at hd; omega
-      · exact h5
-    rcases Nat.eq_or_lt_of_le h4.two_le with h5 | h5
-    · omega
-    · exact pl_sound _ _ _ h3 _ (by omega) (by nlinarith) (by omega) (Nat.mod_eq_zero_of_dvd hd)
+private def T (k : ℕ) : Bool :=
+  let n := 2*k+5
+  let p := n*(n-1)+3+2*((D/50^k)%50)
+  Nat.blt p (n*n) && Q p
 
-def srch (P : ℕ → Bool) : ℕ → ℕ → Bool
-  | 0, _ => false
-  | f + 1, p => P p || srch P f (p + 1)
-
-theorem srchS (P : ℕ → Bool) : ∀ f p, srch P f p = true → ∃ q, p ≤ q ∧ P q = true := by
-  intro f
-  induction f with
-  | zero => intro p h; simp [srch] at h
-  | succ f ih =>
-    intro p h
-    simp only [srch, Bool.or_eq_true] at h
-    rcases h with h | h
-    · exact ⟨p, le_rfl, h⟩
-    · obtain ⟨q, hq, h⟩ := ih _ h; exact ⟨q, by omega, h⟩
-
-def go (Q : ℕ → Bool) : ℕ → ℕ → Bool
-  | 0, _ => true
-  | c + 1, n => Q n && go Q c (n + 1)
-
-theorem goS (Q : ℕ → Bool) : ∀ c n, go Q c n = true → ∀ i < c, Q (n + i) = true := by
-  intro c
-  induction c with
-  | zero => intro _ _ i hi; omega
-  | succ c ih =>
-    intro n h i hi
-    simp only [go, Bool.and_eq_true] at h
-    rcases i with _ | i
-    · exact h.1
-    · rw [show n + (i + 1) = n + 1 + i by omega]; exact ih _ h.2 i (by omega)
-
-def Q (n : ℕ) : Bool :=
-  decide (n % 2 = 0) || srch (fun q => pB q && Nat.blt (n * (n - 1) + 1) q && Nat.blt q (n ^ 2)) n (n * (n - 1) + 2)
 
 set_option maxRecDepth 100000 in
-theorem hgo : go Q 498 4 = true ∧ go Q 499 502 = true := by decide +kernel
-
-end OMA.P067126
-
-open OMA.P067126 in
 theorem OMA.solution : OMA.R_oeis_a067126_R1_H1_R1_H1_R1.H1 := by
-  intro n hp h3 hle
-  have hodd := Nat.odd_iff.1 (hp.odd_of_ne_two (by omega))
-  have hQ : Q n = true := by
-    by_cases h : n < 502
-    · have := goS _ _ _ hgo.1 (n - 4) (by omega)
-      rwa [show 4 + (n - 4) = n by omega] at this
-    · have := goS _ _ _ hgo.2 (n - 502) (by omega)
-      rwa [show 502 + (n - 502) = n by omega] at this
-  simp only [Q, Bool.or_eq_true, decide_eq_true_eq] at hQ
-  rcases hQ with hQ | hQ
-  · omega
-  obtain ⟨q, -, hq⟩ := srchS _ _ _ hQ
-  simp only [Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq, decide_eq_true_eq] at hq
-  exact ⟨q, pB_sound hq.1.1, hq.1.2, hq.2⟩
+  intro n hn a b
+  have odd := Nat.odd_iff.1 (hn.odd_of_ne_two (by omega))
+  obtain ⟨k, rfl⟩ : ∃ k, n = 2*k + 5 := ⟨n/2-2, by omega⟩
+  have h : T k := List.all_eq_true.1
+    (show (List.range' 0 498).all T by decide +kernel) k (List.mem_range'_1.2 ⟨by omega, by omega⟩)
+  simp only [T, Bool.and_eq_true, Nat.blt_eq] at h
+  rw [sq]
+  exact ⟨_, sound h.2, by omega, h.1⟩
