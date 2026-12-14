@@ -1,26 +1,21 @@
 import OMAReductions.R_Erdos396_erdos_396_R2_H2_R1_H2_R3_H3_R3_H3_R3
-import Mathlib
 
-/-! # Proof of `Erdos396.erdos_396.R2.H2.R1.H2.R3.H3.R3.H3.R3.H1` -/
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/c73ac2880df97f53198524ada47b44565d33a98e/proofs/Erdos396.erdos_396.R2.H2.R1.H2.R3.H3.R3.H3.R3.H1.lean (via LTS Wiki)
 
 open Finset
 
+-- Inductively add a digit of weight p^j. Its doubled contribution
+-- leaves enough room below p^(j+1) for the lower j digits.
 private lemma no_carry_of_small_digits {p q : ℕ}
     (hsmall : ∀ d : ℕ, 2 * ((q / p ^ d) % p) < p) :
     ∀ j : ℕ, 2 * (q % p ^ j) < p ^ j := by
   intro j
   induction j with
-  | zero => rw [pow_zero, Nat.mod_one]; decide
+  | zero => simp [Nat.mod_one]
   | succ j ih =>
-    have hd : 2 * ((q / p ^ j) % p) + 1 ≤ p := hsmall j
     rw [pow_succ, Nat.mod_mul]
-    have hmul : p ^ j * (2 * ((q / p ^ j) % p)) + p ^ j ≤ p ^ j * p := by
-      calc p ^ j * (2 * ((q / p ^ j) % p)) + p ^ j
-          = p ^ j * (2 * ((q / p ^ j) % p) + 1) := by ring
-        _ ≤ p ^ j * p := Nat.mul_le_mul_left _ hd
-    have hlin : 2 * (q % p ^ j + p ^ j * ((q / p ^ j) % p)) =
-        2 * (q % p ^ j) + p ^ j * (2 * ((q / p ^ j) % p)) := by ring
-    omega
+    have h := Nat.mul_le_mul_left (p ^ j) (show 2 * ((q / p ^ j) % p) + 1 ≤ p from hsmall j)
+    linarith only [h, ih]
 
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R1_H2_R3_H3_R3_H3_R3.H1 := by
   intro p n hp hlt
