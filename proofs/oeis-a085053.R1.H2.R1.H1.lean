@@ -1,9 +1,34 @@
 import OMAReductions.R_oeis_a085053_R1_H2_R1
-import Mathlib
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 10000 in
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/46b1bd83fcfcf3fc6d38b3858ffcad5913362623/proofs/oeis-a085053.R1.H2.R1.H1.lean (via LTS Wiki)
+-- Source: https://github.com/lefttosolve2/open-math-agents/pull/190521
+-- The short lists below were obtained by greedily covering the unchecked n.
+-- A factorial gcd tests all potential prime divisors up to the square root.
+
+open Nat
+
+private def Q (p : ℕ) : Bool :=
+  Nat.blt 1 p && Nat.blt p 111556 && Nat.beq (p.gcd (min 333 (p-1))!) 1
+
+private theorem sound {p : ℕ} (h : Q p) : p.Prime := by
+  simp [Q] at h
+  by_contra hp
+  have v := (coprime_factorial_iff (m := p) (n := min 333 (p-1)) (by omega)).1 h.2
+  have w := le_sqrt'.2 (minFac_sq_le_self (by omega) hp)
+  have : p.sqrt < 334 := sqrt_lt'.2 h.1.2
+  have := sqrt_lt_self h.1.1
+  omega
+
+private def covers (n : ℕ) : Bool :=
+  [6,30,60,12,20,70,40,74,4,24,32,27].any
+    fun k => Nat.blt 0 k && Nat.blt k n && Q (n*k+1)
+
+set_option maxRecDepth 100000 in
 theorem OMA.solution : OMA.R_oeis_a085053_R1_H2_R1.H1 := by
-  intro n h0 h1 h
-  refine ⟨([[2,5,4,5,2,3,6,1,10,5,6,1,2,2,6,3,16,1,2,1,10,3,4,12,6,2,6,17,8,1,2,1],[4,2,6,3,8,1,4,2,2,16,2,2,6,5,8,1,2,1,12,5,10,3,2,2,4,12,14,1,6,1,4,2],[2,6,8,1,10,2,2,3,30,4,6,2,10,6,14,2,12,9,10,3,8,1,4,5,2,1,6,1,4,5,6,1],[14,7,4,3,2,1,2,3,4,2,10,1,12,2,22,6,6,3,6,1,6,2,2,3,2,1,4,3,2,7,6,1],[4,3,8,6,2,2,10,2,4,6,12,2,10,5,2,3,6,2,6,2,4,1,6,1,22,2,2,3,8,5,4,5],[6,1,32,4,6,2,8,4,2,1,6,3,2,7,2,3,18,2,8,1,12,3,4,8,2,1,8,2,24,2,2,1],[6,2,12,2,4,4,2,1,6,3,4,3,2,6,6,2,14,3,2,1,12,3,4,1,24,2,4,2,8,1,2,3],[6,5,4,1,2,1,16,3,2,4,6,1,16,2,4,7,8,3,4,3,10,3,18,1,10,9,2,4,26,5,4,3],[14,1,14,2,10,5,14,3,2,7,6,12,2,4,2,5,6,2,2,1,20,1,10,6,6,1,6,3,18,6,6,1],[2,1,10,3,6,7,2,1,4,5,4,1,20,1,16,2,12,1,8,2,4,2,6,6,6,3,4,2,10,1,18,1],[6,3,2,4,6,1,4,2,2,7,2,5,4,3,2,6,14,2,12,3,2,3,2,2,4,2,14,4,2,3,16,3],[2,4,2,2,16,5,2,1,6,4,6,2,2,1,8,5,4,2,10,1,12,2,4,2,6,6,20,1,6,5,2,3],[6,3,16,2,4,9,12,3,4,2,2,6,8,1,18,2,2,9,6,7,6,3,6,1,2,3,6,24,4,3,8,2],[4,2,8,3,2,1,4,3,2,1,6,1,4,2,18,1,6,4,4,8,4,1,2,6,6,3,2,13,12,1,24,2],[8,1,2,1,4,2,4,6,8,1,10,6,8,4,2,4,4,5,4,19,2,1,16,8,6,3,8,2,6,2,8,1],[2,1,10,2,2,1,6,1,10,5,16,1,14,3,4,5,14,1,2,2]].getD ((n - 1001) / 32) []).getD ((n - 1001) % 32) 0, ?_⟩
-  interval_cases n <;> norm_num [List.getD]
+  intro n _ hn h1500
+  have h : covers n := List.all_eq_true.mp
+    (show (List.range' 1001 500).all covers by decide +kernel)
+    n (List.mem_range'_1.mpr ⟨hn, by omega⟩)
+  simp only [covers, List.any_eq_true, Bool.and_eq_true, Nat.blt_eq] at h
+  obtain ⟨k, _, ⟨pos, lt⟩, hp⟩ := h
+  exact ⟨k, pos, lt.le, sound hp⟩

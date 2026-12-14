@@ -1,41 +1,34 @@
 import OMAReductions.R_oeis_a196660_R1_H2_R1
-import Mathlib
 
-/-! Each `n ≤ 3000` is settled by an explicit witness; primality is checked by `norm_num`. -/
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/46b1bd83fcfcf3fc6d38b3858ffcad5913362623/proofs/oeis-a196660.R1.H2.R1.H1.lean (via LTS Wiki)
+-- Source: https://github.com/lefttosolve2/open-math-agents/pull/190521
+-- The short lists below were obtained by greedily covering the unchecked n.
+-- A factorial gcd tests all potential prime divisors up to the square root.
 
-set_option maxHeartbeats 0 in
+open Nat
+
+private def Q (p : ℕ) : Bool :=
+  Nat.blt 1 p && Nat.blt p 450241 && Nat.beq (p.gcd (min 670 (p-1))!) 1
+
+private theorem sound {p : ℕ} (h : Q p) : p.Prime := by
+  simp [Q] at h
+  by_contra hp
+  have v := (coprime_factorial_iff (m := p) (n := min 670 (p-1)) (by omega)).1 h.2
+  have w := le_sqrt'.2 (minFac_sq_le_self (by omega) hp)
+  have : p.sqrt < 671 := sqrt_lt'.2 h.1.2
+  have := sqrt_lt_self h.1.1
+  omega
+
+private def covers (n : ℕ) : Bool :=
+  [29,5,59,149,89,41,83,113,65,77,95,1,129,7].any
+    fun k => Nat.blt 0 k && Nat.blt k n && Q (k*n+(n-1))
+
+set_option maxRecDepth 100000 in
 theorem OMA.solution : OMA.R_oeis_a196660_R1_H2_R1.H1 := by
-  intro n h0 h1 hN
-  interval_cases n <;> first
-    | (refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨2, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨4, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨6, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨8, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨29, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨21, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨14, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨10, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨12, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨27, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨37, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨35, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨39, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨43, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨53, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨20, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨18, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨47, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨41, ?_, ?_, ?_⟩ <;> norm_num <;> done)
-    | (refine ⟨24, ?_, ?_, ?_⟩ <;> norm_num <;> done)
+  intro n _ hn h3000
+  have h : covers n := List.all_eq_true.mp
+    (show (List.range' 1002 1999).all covers by decide +kernel)
+    n (List.mem_range'_1.mpr ⟨hn, by omega⟩)
+  simp only [covers, List.any_eq_true, Bool.and_eq_true, Nat.blt_eq] at h
+  obtain ⟨k, _, ⟨pos, lt⟩, hp⟩ := h
+  exact ⟨k, pos, lt, sound hp⟩

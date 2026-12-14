@@ -1,37 +1,48 @@
 import OMAReductions.R_oeis_a306790_R1
 
--- Step oeis-a306790.R1.H1: hypothesis H1 of reduction oeis-a306790.R1
--- Credit: @josusanmartin
--- Explicit witnesses for every n from 1 to 300 were found by search and are checked by kernel evaluation.
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/46b1bd83fcfcf3fc6d38b3858ffcad5913362623/proofs/oeis-a306790.R1.H1.lean (via LTS Wiki)
+-- Bitset method adapted from OeisA262824.conjecture_2.R1.H1.
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/46b1bd83fcfcf3fc6d38b3858ffcad5913362623/proofs/OeisA262824.conjecture_2.R1.H1.lean
+-- Each shift adds one of the next summands to the set of reachable values.
+-- The alternating index enumerates 1,-1,2,-2,...,14,-14.
 
-def oma_ck {α : Type} (P : ℕ → α → Bool) : ℕ → List α → Bool
-  | _, [] => true
-  | n, a :: t => P n a && oma_ck P (n + 1) t
+private def shifts (B : ℕ) (f : ℕ → ℕ) : ℕ → ℕ
+  | 0 => 0
+  | k+1 => shifts B f k ||| B <<< f k
 
-lemma oma_ck_sound {α : Type} (P : ℕ → α → Bool) : ∀ (L : List α) (n : ℕ),
-    oma_ck P n L = true → ∀ k, k < L.length → ∃ a, P (n + k) a = true := by
-  intro L
-  induction L with
-  | nil => intro n _ k hk; simp at hk
-  | cons a t ih =>
-    intro n h k hk
-    simp only [oma_ck, Bool.and_eq_true] at h
-    cases k with
-    | zero => exact ⟨a, by simpa using h.1⟩
-    | succ k =>
-      obtain ⟨b, hb⟩ := ih (n + 1) h.2 k (by simp at hk; omega)
-      exact ⟨b, by rw [show n + (k + 1) = n + 1 + k by omega]; exact hb⟩
-def oma_W : List (ℤ × ℕ × ℕ) := [(-1, 0, 0), (-1, 0, 1), (1, 0, 1), (-1, 1, 0), (-1, 0, 2), (1, 0, 2), (2, 0, 0), (-1, 1, 2), (1, 1, 2), (2, 1, 0), (-1, 0, 3), (1, 0, 3), (-1, 2, 0), (-1, 1, 3), (1, 1, 3), (-3, 0, 2), (-1, 2, 2), (1, 2, 2), (2, 2, 0), (2, 1, 3), (-1, 0, 4), (1, 0, 4), (-1, 2, 3), (-1, 1, 4), (1, 1, 4), (-4, 0, 2), (-2, 2, 3), (-2, 1, 4), (2, 2, 3), (2, 1, 4), (-1, 3, 0), (-1, 3, 1), (-1, 2, 4), (1, 2, 4), (-1, 3, 2), (-1, 0, 5), (1, 0, 5), (2, 3, 1), (-1, 1, 5), (1, 1, 5), (-1, 3, 3), (1, 3, 3), (-2, 1, 5), (-3, 2, 4), (-2, 3, 3), (-3, 3, 2), (2, 3, 3), (-1, 2, 5), (1, 2, 5), (-3, 1, 5), (-1, 3, 4), (1, 3, 4), (3, 1, 5), (2, 2, 5), (-2, 3, 4), (-4, 3, 2), (-1, 0, 6), (1, 0, 6), (-3, 2, 5), (-1, 1, 6), (-1, 4, 0), (-1, 4, 1), (1, 4, 1), (-2, 1, 6), (-1, 4, 2), (-1, 3, 5), (1, 3, 5), (2, 4, 1), (-1, 2, 6), (1, 2, 6), (-1, 4, 3), (1, 4, 3), (-2, 2, 6), (3, 1, 6), (-2, 4, 3), (-3, 4, 2), (2, 4, 3), (-4, 0, 6), (3, 4, 2), (-3, 2, 6), (-1, 4, 4), (1, 4, 4), (3, 2, 6), (7, 1, 2), (-1, 0, 7), (1, 0, 7), (-1, 3, 6), (-1, 1, 7), (1, 1, 7), (-4, 2, 6), (-2, 3, 6), (-2, 1, 7), (2, 3, 6), (2, 1, 7), (3, 4, 4), (-1, 4, 5), (-1, 2, 7), (1, 2, 7), (-3, 1, 7), (-2, 4, 5), (-2, 2, 7), (2, 4, 5), (2, 2, 7), (5, 4, 2), (-5, 4, 3), (-1, 5, 0), (-1, 5, 1), (1, 5, 1), (-4, 1, 7), (-1, 5, 2), (1, 5, 2), (2, 5, 0), (2, 5, 1), (-2, 5, 2), (-1, 3, 7), (-1, 5, 3), (-1, 4, 6), (1, 4, 6), (-2, 3, 7), (-2, 5, 3), (-1, 0, 8), (1, 0, 8), (2, 4, 6), (-1, 1, 8), (1, 1, 8), (-1, 5, 4), (1, 5, 4), (-2, 1, 8), (3, 3, 7), (-2, 5, 4), (3, 4, 6), (2, 5, 4), (-1, 2, 8), (1, 2, 8), (-3, 1, 8), (-4, 3, 7), (-2, 2, 8), (3, 1, 8), (2, 2, 8), (3, 5, 4), (-1, 5, 5), (1, 5, 5), (6, 3, 6), (-3, 2, 8), (-1, 4, 7), (1, 4, 7), (2, 5, 5), (-8, 0, 6), (-2, 4, 7), (-5, 5, 3), (-1, 3, 8), (1, 3, 8), (6, 2, 7), (-4, 2, 8), (-2, 3, 8), (-3, 4, 7), (2, 3, 8), (4, 2, 8), (3, 4, 7), (-5, 5, 4), (7, 0, 7), (-1, 5, 6), (1, 5, 6), (7, 1, 7), (3, 3, 8), (-1, 0, 9), (1, 0, 9), (2, 5, 6), (-1, 1, 9), (-1, 6, 1), (1, 6, 1), (2, 0, 9), (-1, 6, 2), (1, 6, 2), (2, 1, 9), (2, 6, 1), (-2, 6, 2), (-1, 2, 9), (-1, 6, 3), (1, 6, 3), (-1, 4, 8), (1, 4, 8), (-2, 6, 3), (2, 2, 9), (-2, 4, 8), (-7, 4, 6), (2, 4, 8), (-8, 2, 7), (-1, 6, 4), (-1, 5, 7), (1, 5, 7), (-3, 4, 8), (-2, 6, 4), (-2, 5, 7), (2, 6, 4), (-1, 3, 9), (1, 3, 9), (4, 6, 2), (-4, 2, 9), (-2, 3, 9), (-3, 5, 7), (2, 3, 9), (3, 6, 4), (-1, 6, 5), (1, 6, 5), (4, 4, 8), (-3, 3, 9), (-2, 6, 5), (5, 6, 1), (2, 6, 5), (-4, 5, 7), (-5, 2, 9), (-5, 6, 3), (4, 6, 4), (-3, 6, 5), (-6, 0, 9), (-4, 3, 9), (3, 6, 5), (-6, 1, 9), (5, 4, 8), (-1, 0, 10), (1, 0, 10), (-5, 6, 4), (-1, 1, 10), (-1, 6, 6), (-1, 4, 9), (1, 4, 9), (-2, 1, 10), (-2, 6, 6), (-2, 4, 9), (2, 6, 6), (2, 4, 9), (-1, 2, 10), (1, 2, 10), (-3, 1, 10), (-3, 6, 6), (-2, 2, 10), (3, 1, 10), (2, 2, 10), (3, 4, 9), (9, 5, 3), (-4, 0, 10), (5, 6, 5), (-3, 2, 10), (-4, 1, 10), (-4, 6, 6), (3, 2, 10), (-7, 6, 3), (4, 1, 10), (4, 6, 6), (-1, 3, 10), (1, 3, 10), (-1, 6, 7), (-1, 7, 1), (1, 7, 1), (-11, 4, 4), (-1, 7, 2), (1, 7, 2), (2, 6, 7), (2, 7, 1), (-2, 7, 2), (-3, 3, 10), (-1, 7, 3), (1, 7, 3), (-3, 7, 1), (7, 5, 7), (-2, 7, 3), (-3, 7, 2), (2, 7, 3), (-8, 6, 3), (-1, 5, 9), (1, 5, 9), (-1, 7, 4), (1, 7, 4), (-2, 5, 9), (4, 3, 10), (-2, 7, 4), (-4, 7, 2), (2, 7, 4), (6, 1, 10), (-1, 4, 10), (1, 4, 10), (-6, 2, 10), (-3, 7, 4), (-2, 4, 10), (-9, 6, 1), (-1, 0, 11), (-1, 7, 5), (-1, 6, 8), (-1, 1, 11), (1, 1, 11), (-2, 7, 5), (-2, 6, 8), (-2, 1, 11), (2, 6, 8), (2, 1, 11), (-5, 7, 3), (-3, 0, 11), (-1, 2, 11), (1, 2, 11)]
+private theorem unpack {B i : ℕ} {f : ℕ → ℕ} : ∀ {k},
+    (shifts B f k).testBit i → ∃ a, f a ≤ i ∧ B.testBit (i-f a)
+  | 0, h => by simp [shifts] at h
+  | k+1, h => by
+    simp only [shifts, Nat.testBit_or, Nat.testBit_shiftLeft, Bool.or_eq_true,
+      Bool.and_eq_true, decide_eq_true_eq] at h
+    exact h.elim unpack (fun v => ⟨k, v⟩)
 
-lemma oma_W_ck : oma_ck (fun n t => decide ((t.1) ≠ 0 ∧ (t.1) * (3 * (t.1) + 1) / 2 + (((t.2.1) : ℤ) * ((t.2.1) + 1) * ((t.2.1) + 2)) / 2 + (((t.2.2) : ℤ) * ((t.2.2) + 1) * ((t.2.2) + 2)) / 6 = (n : ℤ))) 1 oma_W = true := by
-  decide +kernel
+private def idx (j : ℕ) : ℤ :=
+  if j%2 = 0 then (j/2 : ℕ) + (1 : ℤ) else -((j/2 : ℕ) + (1 : ℤ))
 
-lemma oma_W_len : oma_W.length = 300 := by
-  decide +kernel
+private def P (x : ℤ) : ℤ := x*(3*x+1)/2
+private def C (y : ℕ) (d : ℤ) : ℤ := (y : ℤ)*(y+1)*(y+2)/d
 
+set_option maxRecDepth 100000 in
 theorem OMA.solution : OMA.R_oeis_a306790_R1.H1 := by
-  intro n hn h0
-  obtain ⟨⟨x, y, z⟩, h⟩ := oma_ck_sound _ oma_W 1 oma_W_ck (n - 1) (by rw [oma_W_len]; omega)
-  have h3 := of_decide_eq_true h
-  rw [show 1 + (n - 1) = n by omega] at h3
-  exact ⟨x, y, z, h3⟩
+  intro n hn hpos
+  have cover : ∀ n ≤ 300, 0 < n →
+      (shifts (shifts (shifts 1 (fun i => (P (idx i)).toNat) 28) (fun y => (C y 2).toNat) 8) (fun z => (C z 6).toNat) 12).testBit n := by
+    decide +kernel
+  obtain ⟨z, a2, h⟩ := unpack (cover n hn hpos)
+  obtain ⟨y, a1, h⟩ := unpack h
+  obtain ⟨i, a0, h⟩ := unpack h
+  rw [Nat.testBit_one_eq_true_iff_self_eq_zero] at h
+  have hx : idx i ≠ 0 := by unfold idx; split <;> omega
+  have hp : 0 ≤ P (idx i) := by
+    unfold P
+    refine Int.ediv_nonneg ?_ (by decide)
+    rcases lt_or_gt_of_ne hx with hneg | hpos
+    · exact mul_nonneg_of_nonpos_of_nonpos hneg.le (by omega)
+    · exact mul_nonneg hpos.le (by omega)
+  have hy : 0 ≤ C y 2 := by unfold C; exact Int.ediv_nonneg (by positivity) (by decide)
+  have hz : 0 ≤ C z 6 := by unfold C; exact Int.ediv_nonneg (by positivity) (by decide)
+  refine ⟨idx i, y, z, hx, ?_⟩
+  change P (idx i) + C y 2 + C z 6 = (n : ℤ)
+  omega
