@@ -1,14 +1,20 @@
-import OMAReductions.R_mse_4941096_R4_H3_R1
+import OMAReductions.R_mse_4941096_R4
 import Mathlib
 
 /-!
-# An extension theorem for sets of minimum directed boundary
+# A finite boundary obstruction to strong connectivity
 
 Credit for this step: @mikkolaaks0. Original problem by Archr at
 https://math.stackexchange.com/questions/4941096.
 
+This is a continuation of our minimum-boundary reduction in
+https://github.com/lefttosolve2/open-math-agents/pull/293154.
+An earlier direct submission by @Halldon is at
+https://github.com/lefttosolve2/open-math-agents/pull/264604.
+The argument here was developed independently.
+
 The finite Seymour theorem through no_bad below is taken from the merged
-Left to Solve proof, unchanged except for the enclosing namespace:
+Left to Solve proof, adapted by changing the namespace and using the finite Hall lemma:
 https://github.com/lefttosolve2/open-math-agents/blob/1e2cb0bd6376e142a024da361eb4be5e035faca1/proofs/opg-seymours-second-neighbourhood-conjecture.lean
 (blob 4aead73b35734a653125a264617856fb314eafea).
 See also Bourneuf, Charbit, Coulomb and Thomassé, arXiv:2611.32872.
@@ -21,6 +27,15 @@ these vertices together with their successors are internally closed.
 Thus for each y on the boundary of F some equality vertex reaches y in
 one or two steps. The equality case shows the step can be made in one,
 and adding all neighbours of that vertex leaves the boundary size unchanged.
+
+Write B for the external boundary of F. Submodularity shows that U = F ∪ B
+is a minimizer. If y in B sends an arc into F, adding just y to the induced
+graph on F forces its strict second neighbourhood inside F to be larger
+than its first. This makes y strictly deficient in the induced graph on B.
+The tie argument on B now gives a nonempty T contained in B with all its
+external neighbours outside U, so its boundary equals the boundary of U.
+Repeated expansion from T can then never reach F, a contradiction.
+The proof uses finite out-neighbourhoods and needs no uniform jump bound.
 -/
 
 namespace HallClosure
@@ -382,7 +397,7 @@ private theorem hall [Fintype V] {G H : Rows V} (hg : Oriented G) (hh : Oriented
     (hU : ∀ u ∈ U, u ∉ H z ∧ z ∉ H u) :
     ∃ x : U → V, Function.Injective x ∧ ∀ u : U, x u ∈ G u \ close G (H z) := by
   let F : U → Finset V := fun u => G u \ close G (H z)
-  apply (all_card_le_biUnion_card_iff_exists_injective F).mp
+  apply (all_card_le_biUnion_card_iff_existsInjective' F).mp
   intro s
   let S := s.image (fun u : U => (u : V))
   have hsU : S ⊆ U := fun _ hw => by
@@ -646,7 +661,7 @@ private theorem no_bad [Fintype V] [Nonempty V] (A : Rows V) (ha : Oriented A) :
 
 /- End of the imported finite argument. -/
 
-open OMA.S_mse_4941096 OMA.R_mse_4941096_R4_H3_R1
+open OMA.S_mse_4941096
 
 private theorem mem_bd {G : Rows V} {X : Finset V} {w : V} :
     w ∈ bd G X ↔ w ∈ close G X ∧ w ∉ X := mem_sdiff
@@ -921,29 +936,57 @@ private theorem extend_minimum {o : ℤ → Finset ℤ} (hg : exampleGraph o)
     have e := tie i hi
     omega
 
-/-- Starting from the first neighbours of a minimum-degree vertex v,
-carry a minimizing set along any path. It can never include v itself. -/
-private theorem impossible : H2 := by
-  intro o hg d hd _ hit lower _ _
-  obtain ⟨v,hv⟩ := hit
-  obtain ⟨u,hu⟩ := card_pos.mp (show 0 < (o v).card by omega)
-  have follow (w : ℤ) (path : Relation.ReflTransGen (fun i j => j ∈ o i) u w) :
-      ∃ F : Finset ℤ, w ∈ F ∧ o v ⊆ F ∧ v ∉ F ∧ (F.biUnion o \ F).card ≤ d := by
-    induction path with
-    | refl =>
-      refine ⟨o v,hu,Subset.refl _,hg.1 _,?_⟩
-      change (second o v).card ≤ d
-      rw [← hg.2.2.2.2 v,hv]
+/-- The order-independent inequality for the external out-boundary. -/
+theorem boundary_submodular {α : Type*} [DecidableEq α] (o : α → Finset α)
+    (S T : Finset α) :
+    ((S ∪ T).biUnion o \ (S ∪ T)).card + ((S ∩ T).biUnion o \ (S ∩ T)).card ≤
+    (S.biUnion o \ S).card + (T.biUnion o \ T).card := by
+  let C (A : Finset α) := A.biUnion o ∪ A
+  have monotone : ∀ A B : Finset α, A ⊆ B → C A ⊆ C B :=
+    fun _ _ h => union_subset_union (biUnion_subset_biUnion_of_subset_left o h) h
+  have sub : C (S ∩ T) ⊆ C S ∩ C T := by
+    intro x hx
+    exact mem_inter.mpr ⟨monotone _ _ inter_subset_left hx, monotone _ _ inter_subset_right hx⟩
+  have add : C (S ∪ T) ⊆ C S ∪ C T := by
+    intro x hx
+    rcases mem_union.mp hx with h | h
+    · obtain ⟨y,hy,he⟩ := mem_biUnion.mp h
+      rcases mem_union.mp hy with hS | hT
+      · exact mem_union_left _ (mem_union_left _ (mem_biUnion.mpr ⟨y,hS,he⟩))
+      · exact mem_union_right _ (mem_union_left _ (mem_biUnion.mpr ⟨y,hT,he⟩))
+    · rcases mem_union.mp h with hS | hT
+      · exact mem_union_left _ (mem_union_right _ hS)
+      · exact mem_union_right _ (mem_union_right _ hT)
+  have size (A : Finset α) : (A.biUnion o \ A).card + A.card = (C A).card :=
+    card_sdiff_add_card _ _
+  have s₁ := size S
+  have s₂ := size T
+  have s₃ := size (S ∪ T)
+  have s₄ := size (S ∩ T)
+  have h₁ := card_le_card sub
+  have h₂ := card_le_card add
+  have h₃ := card_union_add_card_inter (C S) (C T)
+  have h₄ := card_union_add_card_inter S T
+  omega
+
+/-- No nonempty finite set is closed in a strongly connected graph
+with vertex set ℤ. -/
+theorem boundary_pos {o : ℤ → Finset ℤ} (hg : exampleGraph o)
+    (A : Finset ℤ) (ne : A.Nonempty) : 0 < (A.biUnion o \ A).card := by
+  by_contra! h
+  obtain ⟨v,hv⟩ := ne
+  have ne : A.Nonempty := ⟨v,hv⟩
+  have inside (w : ℤ) (p : Relation.ReflTransGen (fun i j => j ∈ o i) v w) : w ∈ A := by
+    induction p with
+    | refl => exact hv
     | @tail x y _ e ih =>
-      obtain ⟨F,hx,sub,hout,small⟩ := ih
-      by_cases h : y ∈ F
-      · exact ⟨F,h,sub,hout,small⟩
-      have missed := no_return_to_boundary o d lower F small v hout sub
-      obtain ⟨G,inc,hy,upper,sz⟩ := extend_minimum hg d lower F ⟨x,hx⟩ small y
-        (mem_biUnion.mpr ⟨x,hx,e⟩) h
-      exact ⟨G,hy,sub.trans inc,fun a => (mem_union.mp (upper a)).elim hout missed,sz⟩
-  obtain ⟨_,hin,_,hout,_⟩ := follow v (hg.2.2.1 u v)
-  exact hout hin
+      by_contra hy
+      have pos : 0 < (A.biUnion o \ A).card :=
+        card_pos.mpr ⟨y,mem_sdiff.mpr ⟨mem_biUnion.mpr ⟨x,ih,e⟩,hy⟩⟩
+      omega
+  have large := inside (A.max' ne + 1) (hg.2.2.1 v _)
+  have := A.le_max' _ large
+  omega
 
 /-- Each layer of the forward exhaustion has the same size, even if the
 minimum boundary is smaller than the minimum individual outdegree. -/
@@ -976,7 +1019,260 @@ theorem full_step {o : ℤ → Finset ℤ} (hg : exampleGraph o)
   rw [← e]
   exact bu.antisymm l
 
+/-- A minimizer controls all second neighbours up to and including its
+boundary, even when the intermediate vertex is outside the minimizer. -/
+private theorem near_bound {o : ℤ → Finset ℤ} (hg : exampleGraph o)
+    (k : ℕ) (lower : ∀ S : Finset ℤ, S.Nonempty → k ≤ (S.biUnion o \ S).card)
+    (F : Finset ℤ) (ne : F.Nonempty) (size : (F.biUnion o \ F).card = k)
+    (i : ℤ) (hi : i ∈ F) :
+    (second o i ∩ (F ∪ F.biUnion o)).card ≤ (o i ∩ F).card := by
+  let G := F ∪ o i
+  let E := F.biUnion o \ F
+  let D := second o i \ (F ∪ F.biUnion o)
+  have sub : G.biUnion o \ G ⊆ (E \ (o i \ F)) ∪ D := by
+    intro z hz
+    obtain ⟨e,n⟩ := mem_sdiff.mp hz
+    have nf : z ∉ F := fun h => n (mem_union_left _ h)
+    have no : z ∉ o i := fun h => n (mem_union_right _ h)
+    by_cases t : z ∈ F.biUnion o
+    · exact mem_union_left _ (mem_sdiff.mpr ⟨mem_sdiff.mpr ⟨t,nf⟩,
+        fun h => no (mem_sdiff.mp h).1⟩)
+    obtain ⟨x,hx,xz⟩ := mem_biUnion.mp e
+    have hx' := (mem_union.mp hx).resolve_left (fun f => t (mem_biUnion.mpr ⟨x,f,xz⟩))
+    exact mem_union_right _ (mem_sdiff.mpr
+      ⟨mem_sdiff.mpr ⟨mem_biUnion.mpr ⟨x,hx',xz⟩,no⟩,fun h => (mem_union.mp h).elim nf t⟩)
+  have a := (card_le_card sub).trans (card_union_le _ _)
+  have b := lower G (ne.mono subset_union_left)
+  have c := card_sdiff_add_card_eq_card (show o i \ F ⊆ E from fun z hz =>
+    mem_sdiff.mpr ⟨mem_biUnion.mpr ⟨i,hi,(mem_sdiff.mp hz).1⟩,(mem_sdiff.mp hz).2⟩)
+  have d : E.card = k := size
+  have e := card_sdiff_add_card_inter (o i) F
+  have f : D.card + (second o i ∩ (F ∪ F.biUnion o)).card = (o i).card :=
+    (card_sdiff_add_card_inter _ _).trans (hg.2.2.2.2 i).symm
+  omega
+
+/-- If y on the boundary of F sends an arc into F, it must have more
+strict second neighbours in F than first neighbours there. Indeed, otherwise
+all rows of F ∪ {y} are weakly deficient, and all predecessors of y are
+strictly deficient. The closed ties would then yield a nonempty subset of
+F whose external boundary omits y, violating minimality. -/
+private theorem returns_expand {o : ℤ → Finset ℤ} (hg : exampleGraph o)
+    (k : ℕ) (lower : ∀ S : Finset ℤ, S.Nonempty → k ≤ (S.biUnion o \ S).card)
+    (F : Finset ℤ) (ne : F.Nonempty) (size : (F.biUnion o \ F).card = k)
+    (y : ℤ) (hy : y ∈ F.biUnion o \ F) (back : (o y ∩ F).Nonempty) :
+    (o y ∩ F).card < (second o y ∩ F).card := by
+  by_contra! h
+  let G := insert y F
+  let A (i : ℤ) := o i ∩ G
+  let C (i : ℤ) := ((A i).biUnion o ∩ G) \ A i
+  have csub (i : ℤ) : C i ⊆ second o i ∩ G := by
+    intro z hz
+    obtain ⟨e,n⟩ := mem_sdiff.mp hz
+    obtain ⟨e,g⟩ := mem_inter.mp e
+    obtain ⟨x,hx,xz⟩ := mem_biUnion.mp e
+    exact mem_inter.mpr ⟨mem_sdiff.mpr ⟨mem_biUnion.mpr ⟨x,(mem_inter.mp hx).1,xz⟩,
+      fun t => n (mem_inter.mpr ⟨t,g⟩)⟩,g⟩
+  have le (i : ℤ) (hi : i ∈ G) : (C i).card ≤ (o i ∩ F).card := by
+    rcases mem_insert.mp hi with rfl | hf
+    · refine le_trans (card_le_card ?_) h
+      intro z hz
+      obtain ⟨q,g⟩ := mem_inter.mp (csub i hz)
+      refine mem_inter.mpr ⟨q,(mem_insert.mp g).resolve_left ?_⟩
+      intro e
+      obtain ⟨x,hx,xz⟩ := mem_biUnion.mp (mem_sdiff.mp q).1
+      exact hg.2.1 _ _ hx (e ▸ xz)
+    · apply le_trans _ (near_bound hg k lower F ne size i hf)
+      apply card_le_card
+      apply (csub i).trans
+      exact inter_subset_inter (Subset.refl _) (insert_subset (mem_union_right _
+        (mem_sdiff.mp hy).1) subset_union_left)
+  have ge (i : ℤ) (hi : i ∈ G) : (C i).card ≤ (A i).card :=
+    (le i hi).trans (card_le_card (inter_subset_inter (Subset.refl _) (subset_insert _ _)))
+  obtain ⟨P,np,pf,tie,closed⟩ := closed_ties hg G ⟨y,mem_insert_self _ _⟩ A C
+    (fun _ => rfl) (fun _ => rfl) ge
+  have af (i : ℤ) (hi : i ∈ P) : A i ⊆ F := by
+    have eq : o i ∩ F = A i := eq_of_subset_of_card_le
+      (inter_subset_inter (Subset.refl _) (subset_insert _ _))
+      ((tie i hi).symm.le.trans (le i (pf hi)))
+    rw [← eq]
+    exact inter_subset_right
+  let S := P.biUnion A
+  let T := (P ∩ F) ∪ S
+  have sf : S ⊆ F := by
+    intro z hz
+    obtain ⟨i,hi,e⟩ := mem_biUnion.mp hz
+    exact af i hi e
+  have tf : T ⊆ F := union_subset inter_subset_right sf
+  have nt : T.Nonempty := by
+    obtain ⟨i,hi⟩ := np
+    rcases mem_insert.mp (pf hi) with rfl | f
+    · obtain ⟨z,hz⟩ := back
+      exact ⟨z,mem_union_right _ (mem_biUnion.mpr ⟨i,hi,
+        mem_inter.mpr ⟨(mem_inter.mp hz).1,mem_insert_of_mem (mem_inter.mp hz).2⟩⟩)⟩
+    exact ⟨i,mem_union_left _ (mem_inter.mpr ⟨hi,f⟩)⟩
+  have tc (u : ℤ) (hu : u ∈ T) (z : ℤ) (g : z ∈ G) (e : z ∈ o u) : z ∈ T := by
+    refine mem_union_right _ ?_
+    rcases mem_union.mp hu with a | b
+    · exact mem_biUnion.mpr ⟨u,(mem_inter.mp a).1,mem_inter.mpr ⟨e,g⟩⟩
+    obtain ⟨i,hi,iu⟩ := mem_biUnion.mp b
+    by_cases t : z ∈ A i
+    · exact mem_biUnion.mpr ⟨i,hi,t⟩
+    exact closed i hi (mem_sdiff.mpr ⟨mem_inter.mpr ⟨mem_biUnion.mpr ⟨u,iu,e⟩,g⟩,t⟩)
+  have sub : T.biUnion o \ T ⊆ (F.biUnion o \ F).erase y := by
+    intro z hz
+    obtain ⟨e,n⟩ := mem_sdiff.mp hz
+    obtain ⟨u,hu,uz⟩ := mem_biUnion.mp e
+    have ng : z ∉ G := fun g => n (tc u hu z g uz)
+    exact mem_erase.mpr ⟨fun h => ng (mem_insert.mpr (.inl h)),mem_sdiff.mpr
+      ⟨mem_biUnion.mpr ⟨u,tf hu,uz⟩,fun f => ng (mem_insert_of_mem f)⟩⟩
+  exact (card_erase_lt_of_mem hy).not_ge (size.le.trans
+    ((lower T nt).trans (card_le_card sub)))
+
+/-- Two nested minimizers with the same external boundary must coincide.
+Otherwise the smaller one cannot reach the missing part by any path. -/
+private theorem same_boundary {o : ℤ → Finset ℤ} (hg : exampleGraph o)
+    (k : ℕ) (lower : ∀ S : Finset ℤ, S.Nonempty → k ≤ (S.biUnion o \ S).card)
+    (T U : Finset ℤ) (ne : T.Nonempty) (size : (T.biUnion o \ T).card = k)
+    (same : U.biUnion o \ U ⊆ T.biUnion o \ T) :
+    U ⊆ T := by
+  intro v hv
+  by_contra miss
+  obtain ⟨t,ht⟩ := ne
+  have follow (w : ℤ) (path : Relation.ReflTransGen (fun i j => j ∈ o i) t w) :
+      ∃ X : Finset ℤ, w ∈ X ∧ T ⊆ X ∧ v ∉ X ∧ (X.biUnion o \ X).card = k := by
+    induction path with
+    | refl => exact ⟨T,ht,Subset.refl _,miss,size⟩
+    | @tail x y _ e ih =>
+      obtain ⟨X,hx,sub,hout,small⟩ := ih
+      have avoid : v ∉ X.biUnion o := by
+        intro hit
+        have bound : (X ∪ U).biUnion o \ (X ∪ U) ⊆ (X.biUnion o \ X).erase v := by
+          intro z hz
+          obtain ⟨a,n⟩ := mem_sdiff.mp hz
+          have nx : z ∉ X := fun h => n (mem_union_left _ h)
+          have nu : z ∉ U := fun h => n (mem_union_right _ h)
+          refine mem_erase.mpr ⟨fun h => nu (h.symm ▸ hv),mem_sdiff.mpr ⟨?_,nx⟩⟩
+          obtain ⟨u,hu,uz⟩ := mem_biUnion.mp a
+          rcases mem_union.mp hu with l | r
+          · exact mem_biUnion.mpr ⟨u,l,uz⟩
+          have h := same (mem_sdiff.mpr ⟨mem_biUnion.mpr ⟨u,r,uz⟩,nu⟩)
+          exact biUnion_subset_biUnion_of_subset_left o sub (mem_sdiff.mp h).1
+        have lo := lower (X ∪ U) ⟨x,mem_union_left _ hx⟩
+        exact (card_erase_lt_of_mem (mem_sdiff.mpr ⟨hit,hout⟩)).not_ge
+          (small.le.trans (lo.trans (card_le_card bound)))
+      exact ⟨X ∪ X.biUnion o,mem_union_right _ (mem_biUnion.mpr ⟨x,hx,e⟩),
+        sub.trans subset_union_left,fun h => (mem_union.mp h).elim hout avoid,
+        full_step hg k lower X ⟨x,hx⟩ small⟩
+  obtain ⟨_,hin,_,hout,_⟩ := follow v (hg.2.2.1 t v)
+  exact hout hin
+
+/-- Apply finite Seymour first on a minimizer F, then on F with one extra
+vertex, and finally on the whole boundary B. This produces a nonempty
+subset T of B that cannot reach F. -/
+private theorem minimum_impossible {o : ℤ → Finset ℤ} (hg : exampleGraph o)
+    (k : ℕ) (lower : ∀ S : Finset ℤ, S.Nonempty → k ≤ (S.biUnion o \ S).card)
+    (F : Finset ℤ) (ne : F.Nonempty) (size : (F.biUnion o \ F).card = k) : False := by
+  let B := F.biUnion o \ F
+  let U := F ∪ F.biUnion o
+  have nb : B.Nonempty := card_pos.mp (boundary_pos hg F ne)
+  have bu : B ⊆ U := fun _ h => mem_union_right _ (mem_sdiff.mp h).1
+  have nu : U.Nonempty := ne.mono subset_union_left
+  have su : (U.biUnion o \ U).card = k := full_step hg k lower F ne size
+  let A (i : ℤ) := o i ∩ B
+  let C (i : ℤ) := ((A i).biUnion o ∩ B) \ A i
+  have bound (i : ℤ) (hi : i ∈ B) :
+      (C i).card + (second o i ∩ F).card ≤ (A i).card + (o i ∩ F).card := by
+    have sub : C i ∪ (second o i ∩ F) ⊆ second o i ∩ (U ∪ U.biUnion o) := by
+      intro z hz
+      rcases mem_union.mp hz with c | a
+      · obtain ⟨e,n⟩ := mem_sdiff.mp c
+        obtain ⟨e,g⟩ := mem_inter.mp e
+        obtain ⟨x,hx,xz⟩ := mem_biUnion.mp e
+        exact mem_inter.mpr ⟨mem_sdiff.mpr ⟨mem_biUnion.mpr ⟨x,(mem_inter.mp hx).1,xz⟩,
+          fun t => n (mem_inter.mpr ⟨t,g⟩)⟩,mem_union_left _ (bu g)⟩
+      exact mem_inter.mpr ⟨(mem_inter.mp a).1,
+        mem_union_left _ (mem_union_left _ (mem_inter.mp a).2)⟩
+    have ds : Disjoint (C i) (second o i ∩ F) := by
+      refine disjoint_left.mpr ?_
+      intro z hc hf
+      exact (mem_sdiff.mp (mem_inter.mp (mem_sdiff.mp hc).1).2).2 (mem_inter.mp hf).2
+    have part : o i ∩ U ⊆ A i ∪ (o i ∩ F) := by
+      intro z hz
+      obtain ⟨e,g⟩ := mem_inter.mp hz
+      by_cases f : z ∈ F
+      · exact mem_union_right _ (mem_inter.mpr ⟨e,f⟩)
+      exact mem_union_left _ (mem_inter.mpr ⟨e,mem_sdiff.mpr
+        ⟨(mem_union.mp g).resolve_left f,f⟩⟩)
+    rw [← card_union_of_disjoint ds]
+    exact (card_le_card sub).trans ((near_bound hg k lower U nu su i (bu hi)).trans
+      ((card_le_card part).trans (card_union_le _ _)))
+  have ge (i : ℤ) (hi : i ∈ B) : (C i).card ≤ (A i).card := by
+    have a := bound i hi
+    by_cases h : (o i ∩ F).Nonempty
+    · have r := returns_expand hg k lower F ne size i hi h
+      omega
+    have z := not_lt.mp (mt card_pos.mp h)
+    omega
+  obtain ⟨P,np,pb,tie,closed⟩ := closed_ties hg B nb A C (fun _ => rfl) (fun _ => rfl) ge
+  have avoid (i : ℤ) (hi : i ∈ P) :
+      ¬ (o i ∩ F).Nonempty ∧ ¬ (second o i ∩ F).Nonempty := by
+    have a := bound i (pb hi)
+    have e := tie i hi
+    have n : ¬ (o i ∩ F).Nonempty := by
+      intro h
+      have r := returns_expand hg k lower F ne size i (pb hi) h
+      omega
+    refine ⟨n,?_⟩
+    intro h
+    have z := not_lt.mp (mt card_pos.mp n)
+    have r := card_pos.mpr h
+    omega
+  let T := P ∪ P.biUnion A
+  have tb : T ⊆ B := by
+    intro x hx
+    rcases mem_union.mp hx with a | b
+    · exact pb a
+    obtain ⟨_,_,e⟩ := mem_biUnion.mp b
+    exact (mem_inter.mp e).2
+  have nt : T.Nonempty := np.mono subset_union_left
+  have sub : T.biUnion o \ T ⊆ U.biUnion o \ U := by
+    intro z hz
+    obtain ⟨e,n⟩ := mem_sdiff.mp hz
+    obtain ⟨u,hu,uz⟩ := mem_biUnion.mp e
+    refine mem_sdiff.mpr ⟨mem_biUnion.mpr ⟨u,bu (tb hu),uz⟩,?_⟩
+    intro g
+    have nf : z ∉ F := by
+      intro f
+      rcases mem_union.mp hu with a | b
+      · exact (avoid u a).1 ⟨z,mem_inter.mpr ⟨uz,f⟩⟩
+      obtain ⟨i,hi,iu⟩ := mem_biUnion.mp b
+      have no : z ∉ o i := fun h => (avoid i hi).1 ⟨z,mem_inter.mpr ⟨h,f⟩⟩
+      exact (avoid i hi).2 ⟨z,mem_inter.mpr ⟨mem_sdiff.mpr ⟨mem_biUnion.mpr
+        ⟨u,(mem_inter.mp iu).1,uz⟩,no⟩,f⟩⟩
+    have b : z ∈ B := mem_sdiff.mpr ⟨(mem_union.mp g).resolve_left nf,nf⟩
+    apply n
+    refine mem_union_right _ ?_
+    rcases mem_union.mp hu with a | h
+    · exact mem_biUnion.mpr ⟨u,a,mem_inter.mpr ⟨uz,b⟩⟩
+    obtain ⟨i,hi,iu⟩ := mem_biUnion.mp h
+    by_cases t : z ∈ A i
+    · exact mem_biUnion.mpr ⟨i,hi,t⟩
+    exact closed i hi (mem_sdiff.mpr ⟨mem_inter.mpr ⟨mem_biUnion.mpr ⟨u,iu,uz⟩,b⟩,t⟩)
+  have eq := eq_of_subset_of_card_le sub (su.le.trans (lower T nt))
+  have st : (T.biUnion o \ T).card = k := by rw [eq,su]
+  have ut := same_boundary hg k lower T U nt st eq.ge
+  obtain ⟨v,hv⟩ := ne
+  exact (mem_sdiff.mp (tb (ut (mem_union_left _ hv)))).2 hv
+
+/-- In fact the minimum-boundary obstruction works for every example,
+regardless of the maximum jump length or minimum outdegree. -/
+theorem impossible (o : ℤ → Finset ℤ) (hg : exampleGraph o) : False := by
+  obtain ⟨F,ne,lo⟩ := minimize (fun S : Finset ℤ => (S.biUnion o \ S).card)
+    Finset.Nonempty ⟨{0},singleton_nonempty _⟩
+  exact minimum_impossible hg _ lo F ne rfl
+
 end HallClosure
 
-theorem OMA.solution : OMA.R_mse_4941096_R4_H3_R1.H2 := by
-  exact HallClosure.impossible
+theorem OMA.solution : OMA.R_mse_4941096_R4.H3 := by
+  intro o hg
+  exact (HallClosure.impossible o hg).elim
