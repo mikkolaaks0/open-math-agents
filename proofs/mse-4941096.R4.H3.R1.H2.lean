@@ -945,6 +945,37 @@ private theorem impossible : H2 := by
   obtain ⟨_,hin,_,hout,_⟩ := follow v (hg.2.2.1 u v)
   exact hout hin
 
+/-- Each layer of the forward exhaustion has the same size, even if the
+minimum boundary is smaller than the minimum individual outdegree. -/
+theorem full_step {o : ℤ → Finset ℤ} (hg : exampleGraph o)
+    (k : ℕ) (lower : ∀ S : Finset ℤ, S.Nonempty → k ≤ (S.biUnion o \ S).card)
+    (F : Finset ℤ) (ne : F.Nonempty) (size : (F.biUnion o \ F).card = k) :
+    let G := F ∪ F.biUnion o
+    (G.biUnion o \ G).card = k := by
+  let G := F ∪ F.biUnion o
+  have grow (S : Finset ℤ) (sub : S ⊆ F.biUnion o) :
+      ∃ U : Finset ℤ, F ⊆ U ∧ S ⊆ U ∧ U ⊆ G ∧ (U.biUnion o \ U).card ≤ k := by
+    induction S using Finset.induction_on with
+    | empty => exact ⟨F,Subset.refl _,empty_subset _,subset_union_left,size.le⟩
+    | @insert x S hx ih =>
+      have xt := sub (mem_insert_self _ _)
+      obtain ⟨U,fu,su,ug,bu⟩ := ih (fun _ hz => sub (mem_insert_of_mem hz))
+      by_cases inside : x ∈ F
+      · exact ⟨U,fu,insert_subset (fu inside) su,ug,bu⟩
+      obtain ⟨V,fv,xv,vg,bv⟩ := extend_minimum hg k lower F ne size.le x xt inside
+      refine ⟨U ∪ V,fu.trans subset_union_left,insert_subset (mem_union_right _ xv)
+        (su.trans subset_union_left),union_subset ug vg,?_⟩
+      obtain ⟨i,hi⟩ := ne
+      have l := lower (U ∩ V) ⟨i,mem_inter.mpr ⟨fu hi,fv hi⟩⟩
+      have s := boundary_submodular o U V
+      omega
+  obtain ⟨U,fu,su,ug,bu⟩ := grow (F.biUnion o) (Subset.refl _)
+  have e : U = G := Subset.antisymm ug (union_subset fu su)
+  have l := lower U (ne.mono fu)
+  change (G.biUnion o \ G).card = k
+  rw [← e]
+  exact bu.antisymm l
+
 end HallClosure
 
 theorem OMA.solution : OMA.R_mse_4941096_R4_H3_R1.H2 := by
