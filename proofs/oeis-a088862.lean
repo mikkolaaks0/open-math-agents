@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a088862
 
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/25156385657de2d5e8142a0fcb4236abd67dd814/proofs/oeis-a088862.lean (via LTS Wiki)
+
 open Finset OMA.S_oeis_a088862
 
 private theorem good_prime (n : ℕ) :
@@ -7,23 +9,20 @@ private theorem good_prime (n : ℕ) :
   classical
   by_contra! h
   choose d hd t hlo hhi using h
-  let root (d t : ℕ) := sInf {q : ℕ | 2 ^ t ≤ q ^ d}
-  have hr (p : Nat.Primes) : root (d p) (t p) = (p : ℕ) := IsLeast.csInf_eq
-    ⟨hlo p, fun q hq => by
-      by_contra! hh
-      exact (not_lt_of_ge hq) ((Nat.pow_le_pow_left (by omega : q ≤ (p : ℕ) - 1) _).trans_lt (hhi p))⟩
   let f (p : Nat.Primes) : Fin (n + 1) × ℕ := (⟨d p, Nat.lt_succ_of_le (hd p)⟩, t p)
   have hf : Function.Injective f := by
-    intro p q he
-    apply Subtype.ext
-    have h1 : d p = d q := congrArg (fun x : Fin (n + 1) × ℕ => x.1.val) he
-    have h2 : t p = t q := congrArg Prod.snd he
-    rw [← hr p, ← hr q, h1, h2]
-  let L := n + 1
-  let c : ℝ := (L : ℝ)⁻¹
+    suffices ∀ p q, f p = f q → (p : ℕ) ≤ q from
+      fun {p q} h => Subtype.ext (le_antisymm (this p q h) (this q p h.symm))
+    intro p q e
+    simp [f] at e
+    by_contra! h
+    have lo := hlo q
+    rw [← e.1, ← e.2] at lo
+    exact (hhi p).not_ge (lo.trans (Nat.pow_le_pow_left (by omega) _))
+  let c := ((↑(n + 1) : ℝ))⁻¹
   let s : ℝ := ((2 : ℝ) ^ c)⁻¹
   let w (x : Fin (n + 1) × ℕ) : ℝ := s ^ x.2
-  have hc : 0 < c := by dsimp [c, L]; positivity
+  have hc : 0 < c := by dsimp [c]; positivity
   have hs : ‖s‖ < 1 := by
     rw [Real.norm_eq_abs, abs_of_nonneg (by dsimp [s]; positivity)]
     exact inv_lt_one_of_one_lt₀ (Real.one_lt_rpow (by norm_num) hc)
@@ -31,15 +30,12 @@ private theorem good_prime (n : ℕ) :
     ⟨fun _ => summable_geometric_of_norm_lt_one hs, (hasSum_fintype _).summable⟩
   apply Nat.Primes.not_summable_one_div
   refine (hw.comp_injective hf).of_nonneg_of_le (fun _ => by positivity) fun p => ?_
-  have hnat := (hlo p).trans (Nat.pow_le_pow_right p.prop.pos (show d p ≤ L from (hd p).trans (Nat.le_succ _)))
-  have hR : (2 : ℝ) ^ t p ≤ (p : ℝ) ^ L := by exact_mod_cast hnat
-  have hLc : (L : ℝ) * c = 1 := mul_inv_cancel₀ (by dsimp [L]; positivity)
-  have he := Real.rpow_le_rpow (by positivity) hR hc.le
-  rw [← Real.rpow_natCast_mul (by norm_num : (0 : ℝ) ≤ 2), mul_comm ((t p : ℕ) : ℝ) c,
-    Real.rpow_mul_natCast (by norm_num : (0 : ℝ) ≤ 2),
-    ← Real.rpow_natCast_mul (by positivity : 0 ≤ (p : ℝ)), hLc, Real.rpow_one] at he
-  simpa [Function.comp_def, w, f, s, one_div, inv_pow] using
-    one_div_le_one_div_of_le (by positivity : (0 : ℝ) < ((2 : ℝ) ^ c) ^ t p) he
+  have hnat := (hlo p).trans (Nat.pow_le_pow_right p.prop.pos (show d p ≤ n + 1 from (hd p).trans (Nat.le_succ _)))
+  have he : ((2 : ℝ) ^ c) ^ t p ≤ p := by
+    apply le_of_pow_le_pow_left₀ (Nat.succ_ne_zero n) (by positivity)
+    rw [← pow_mul, mul_comm, pow_mul, Real.rpow_inv_natCast_pow (by norm_num) (Nat.succ_ne_zero n)]
+    exact_mod_cast hnat
+  simpa [Function.comp_def, w, f, s, one_div, inv_pow] using one_div_le_one_div_of_le (by positivity) he
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a088862.main := by
   classical
@@ -67,4 +63,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a088862.main := by
         simp only [pow_succ', ← mul_assoc]
         exact Nat.mul_le_mul hstep (Nat.pow_le_pow_left (Nat.sub_le _ _) _)
       exact False.elim (not_lt_of_ge ((Nat.mul_le_mul_left _ hcut).trans hmul) h₂)⟩
-  exact ⟨Nat.find hex, Nat.find_spec hex, fun _ hm => Nat.find_min' hex hm⟩
+  exact ⟨_, Nat.isLeast_find hex⟩
