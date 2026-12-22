@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a266259
-import Mathlib
 
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/e29217e28bd16c23bc6bea72da010b84897f3eb9/proofs/oeis-a266259.lean (via LTS Wiki)
+
+-- Credit: @mikkolaaks0
 open OMA.S_oeis_a266259 PowerSeries Finset
 
 lemma S (t : ℕ) (i : ℤ) : state t i = decide ((t = 0 ∧ i = 0) ∨ (t % 2 = 1 ∧ i ≠ t - 1 ∧ i ≠ t) ∨
@@ -38,17 +40,15 @@ lemma K (n : ℕ) : 2 * (a n : ℤ) = (n + 1) ^ 2 + (-1) ^ n * (n - 1) := by
 
 lemma R (n : ℕ) (hn : 4 < n) :
     (a n : ℤ) = a (n - 1) + 2 * a (n - 2) - 2 * a (n - 3) - a (n - 4) + a (n - 5) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 5 := ⟨n - 5, by omega⟩
-  have := K (m + 5); have := K (m + 4); have := K (m + 3); have := K (m + 2); have := K (m + 1)
-  have := K m
-  simp only [pow_add, show m + 5 - 1 = m + 4 by omega, show m + 5 - 2 = m + 3 by omega,
-    show m + 5 - 3 = m + 2 by omega, show m + 5 - 4 = m + 1 by omega, show m + 5 - 5 = m by omega] at *
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (show 5 ≤ n from hn)
+  have := K (m+5); have := K (m+4); have := K (m+3)
+  have := K (m+2); have := K (m+1); have := K m
+  simp only [pow_add] at *
   push_cast at *
-  linarith
+  linarith!
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a266259.main := by
   refine ⟨K, R, ?_⟩
-  have v : a 0 = 0 ∧ a 1 = 2 ∧ a 2 = 5 ∧ a 3 = 7 ∧ a 4 = 14 ∧ a 5 = 16 := by decide
   set F := mk fun n => (a n : ℤ)
   rw [show F * ((1 - X) ^ 3 * (1 + X) ^ 2) = F - F * X ^ 1 - (2 : ℤ) • (F * X ^ 2) +
       (2 : ℤ) • (F * X ^ 3) + F * X ^ 4 - F * X ^ 5 by simp only [zsmul_eq_mul]; push_cast; ring,
@@ -58,6 +58,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a266259.main := by
   ext n
   simp only [map_add, map_sub, map_zsmul, coeff_mul_X_pow', F, coeff_mk, coeff_X_pow, smul_eq_mul]
   rcases Nat.lt_or_ge n 6 with h | h
-  · interval_cases n <;> simp [v]
+  · interval_cases n <;> decide +kernel
   · have := R n (by omega)
-    split_ifs <;> first | omega | linarith
+    split_ifs <;> omega
