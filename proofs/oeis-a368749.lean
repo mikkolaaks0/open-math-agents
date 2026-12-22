@@ -1,5 +1,8 @@
 import OMAStatements.S_oeis_a368749
 
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/e29217e28bd16c23bc6bea72da010b84897f3eb9/proofs/oeis-a368749.lean (via LTS Wiki)
+
+-- Credit: @mikkolaaks0
 /-- A factorial prime gap contains a prescribed number of multiples of six. -/
 theorem OMA.solution : type_of% @OMA.S_oeis_a368749.main := by
   intro bound
@@ -13,13 +16,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a368749.main := by
   obtain ⟨qlo, qp⟩ : 6 * M + 2 ≤ q ∧ q.Prime := Nat.find_spec ex
   have past : 6 * (M + bound) < q := by
     by_contra! near
-    let j := q - 6 * M
-    have lo : 2 ≤ j := by dsimp [j]; omega
-    have hi : j ≤ 6 * bound := by dsimp [j]; omega
-    have d : j ∣ 6 * M := (Nat.dvd_factorial (by omega) hi).trans (dvd_mul_left _ _)
-    have eq : 6 * M + j = q := by dsimp [j]; omega
-    have div : j ∣ q := eq ▸ dvd_add d (dvd_refl j)
-    exact Nat.not_prime_of_dvd_of_lt div lo (by dsimp [j]; omega) qp
+    obtain ⟨j,e⟩ := Nat.exists_eq_add_of_le (show 6*M ≤ q by omega)
+    have d : j ∣ 6 * M :=
+      (Nat.dvd_factorial (by omega) (show j ≤ 6*bound by omega)).trans (dvd_mul_left _ _)
+    have := qp.eq_one_or_self_of_dvd j (e.symm ▸ dvd_add d (dvd_refl j))
+    omega
   refine ⟨p, q, pp, qp, by omega, ?_, ?_⟩
   · intro r hr hs prime
     by_cases small : r ≤ 6 * M + 1
