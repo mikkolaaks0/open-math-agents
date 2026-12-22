@@ -1,12 +1,9 @@
 import OMAStatements.S_oeis_a076217
-import Mathlib.Data.Nat.Log
+
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/25156385657de2d5e8142a0fcb4236abd67dd814/proofs/oeis-a076217.lean (via LTS Wiki)
 
 /-! Closed form of `a` on each block `[3^k, 3^(k+1)]` by induction on the index, then `omega` on the four values in the recurrence. -/
 open OMA.S_oeis_a076217
-
-lemma S (n : ℕ) : (a n < n+1 → a (n+1) = a n + (n+1)) ∧ (a n = n+1 → a (n+1) = a n) ∧
-    (n+1 < a n → a (n+1) = a n + -(n+1)) := by
-  simp +contextual [a, Int.sign_eq_one_of_pos, Int.sign_eq_neg_one_of_neg, Int.sub_neg_of_lt]
 
 lemma B (k m : ℕ) (h : 3^k ≤ m) : m ≤ 3*3^k → m = 3*3^k ∧ a m = m ∨ m < 3*3^k ∧
     ((m+3^k)%2 = 0 ∧ 2*a m = (3*3^k:ℕ)-m ∨ (m+3^k)%2 = 1 ∧ 2*a m = (3*3^k+m+1:ℕ)) := by
@@ -14,11 +11,13 @@ lemma B (k m : ℕ) (h : 3^k ≤ m) : m ≤ 3*3^k → m = 3*3^k ∧ a m = m ∨ 
   | base => cases k with
     | zero => decide
     | succ k => have := B k (3^(k+1)); omega
-  | succ m h ih => have := S m; omega
+  | succ m h ih =>
+    rcases Int.sign_trichotomy ((m+1:ℕ) - a m) with e|e|e <;>
+      rw [a, e] <;> simp only [mul_zero, mul_one, mul_neg] <;> simp at e <;> omega
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a076217.main := by
   intro n hn
-  obtain ⟨n, rfl⟩ : ∃ m, n = m+3 := ⟨n-3, by omega⟩
+  obtain ⟨n,rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 3 ≤ n)
   have P x y : 3^x < 3^y ↔ x < y := Nat.pow_lt_pow_iff_right (by decide)
   obtain ⟨k, _, _⟩ : ∃ k, 3^k ≤ n ∧ n < 3^(k+1) :=
     ⟨_, Nat.pow_log_le_self 3 (by omega), Nat.lt_pow_succ_log_self (by decide) _⟩

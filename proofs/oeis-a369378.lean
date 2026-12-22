@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a369378
 
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/25156385657de2d5e8142a0fcb4236abd67dd814/proofs/oeis-a369378.lean (via LTS Wiki)
+
 private lemma two_pow_mod (j : ℕ) : (2 : ZMod (2 ^ (2 ^ j) + 1)) ^ (2 ^ j) = -1 := by
   have h : ((2 ^ (2 ^ j) + 1 : ℕ) : ZMod (2 ^ (2 ^ j) + 1)) = 0 := ZMod.natCast_self _
   push_cast at h
@@ -16,18 +18,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a369378.main := by
   · obtain ⟨j, t, ht, hkt⟩ := Nat.exists_eq_two_pow_mul_odd (n := k) (by omega)
     have hjn : j < n := (Nat.pow_lt_pow_iff_right (by norm_num)).mp
       (lt_of_le_of_lt (by rw [hkt]; exact Nat.le_mul_of_pos_right _ ht.pos) hk)
+    obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_lt hjn
     have hdvd : 2 ^ 2 ^ j + 1 ∣ 2 ^ 2 ^ n * 2 - 1 + 2 ^ k := by
       rw [← ZMod.natCast_eq_zero_iff, Nat.cast_add, Nat.cast_sub (by omega)]
       push_cast
-      have hm := two_pow_mod j
-      obtain ⟨s, rfl⟩ := ht
-      have h1 : (2 : ZMod (2 ^ 2 ^ j + 1)) ^ k = -1 := by
-        rw [hkt, pow_mul, hm, pow_succ, pow_mul]; simp
-      have h2 : (2 : ZMod (2 ^ 2 ^ j + 1)) ^ 2 ^ n * 2 = 2 := by
-        have : 2 ^ n = 2 ^ j * (2 * 2 ^ (n - j - 1)) := by
-          rw [← pow_succ', ← pow_add]; congr 1; omega
-        rw [this, pow_mul, hm, pow_mul]; simp
-      rw [h1, h2]; ring
+      rw [hkt, hd, pow_succ, pow_add, mul_assoc (2^j), pow_mul _ (2^j), pow_mul _ (2^j), two_pow_mod, ht.neg_one_pow,
+        pow_mul, pow_right_comm (-1)]
+      norm_num
     have := Nat.pow_le_pow_right (two_pos (α := ℕ)) (Nat.pow_le_pow_right two_pos hjn.le)
     have := @Nat.one_le_two_pow (2 ^ j)
     have := @Nat.one_le_two_pow k

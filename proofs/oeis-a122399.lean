@@ -1,22 +1,22 @@
 import OMAStatements.S_oeis_a122399
-import Mathlib
+
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/25156385657de2d5e8142a0fcb4236abd67dd814/proofs/oeis-a122399.lean (via LTS Wiki)
 
 /- Peter Bala's periodicity conjecture for Vladeta Jovovic's A122399.
 First Lean proof in PR #18693. Here the weighted Stirling numbers are
 forward differences, so Fermat's identity passes directly to every coefficient. -/
 open Finset OMA.S_oeis_a122399
 
-namespace A122399
 variable {R : Type*} [CommRing R]
 
-private abbrev D (k : ℕ) (f : R → R) := (fwdDiff (1 : R))^[k] f
+abbrev D (k : ℕ) (f : R → R) := (fwdDiff (1 : R))^[k] f
 
-private lemma step (k : ℕ) (f : R → R) (x : R) :
+lemma step (k : ℕ) (f : R → R) (x : R) :
     D (k+1) f x = D k f (x+1) - D k f x := by
   rw [D, Function.iterate_succ_apply']
   rfl
 
-private lemma mul_var (k : ℕ) (f : R → R) (x : R) :
+lemma mul_var (k : ℕ) (f : R → R) (x : R) :
     D (k+1) (fun y => y * f y) x =
       (x+k+1) * D (k+1) f x + (k+1 : R) * D k f x := by
   induction k generalizing x with
@@ -26,7 +26,7 @@ private lemma mul_var (k : ℕ) (f : R → R) (x : R) :
     push_cast
     ring
 
-private lemma coeff (n k : ℕ) :
+lemma coeff (n k : ℕ) :
     (k.factorial : R) * (stirling2 n k : R) = D k (fun x : R => x^n) 0 := by
   induction n generalizing k with
   | zero =>
@@ -44,28 +44,18 @@ private lemma coeff (n k : ℕ) :
       push_cast
       ring
 
-private lemma expand (p n b : ℕ) (h : n ≤ b) :
-    (a n : ZMod p) = ∑ j ∈ range (b+1),
-      (j : ZMod p)^n * D j (fun x : ZMod p => x^n) 0 := by
-  unfold a
+theorem OMA.solution : type_of% @OMA.S_oeis_a122399.main := by
+  intro p n hp hn
+  let : Fact p.Prime := ⟨hp⟩
+  have power (x : ZMod p) : x^(n+(p-1)) = x^n := by
+    obtain _|n := n
+    · omega
+    rw [show n.succ+(p-1)=n+p by have := hp.two_le; omega, pow_add, ZMod.pow_card, pow_succ]
+  rw [← ZMod.natCast_eq_natCast_iff, a, a]
   push_cast
-  simp_rw [mul_assoc, coeff]
+  simp_rw [mul_assoc, coeff, power]
+  symm
   apply sum_subset (range_mono (by omega))
   intro j _ hj
   rw [D, fwdDiff_iter_pow_eq_zero_of_lt (show n < j by simp at hj; omega)]
   simp
-
-end A122399
-
-open A122399 in
-theorem OMA.solution : type_of% @OMA.S_oeis_a122399.main := by
-  intro p n hp hn
-  let : Fact p.Prime := ⟨hp⟩
-  obtain ⟨m, rfl⟩ : ∃ m, n = m+1 := ⟨n-1, by omega⟩
-  have he : m+1+(p-1) = m+p := by have := hp.two_le; omega
-  have power : (fun x : ZMod p => x^(m+p)) = (fun x => x^(m+1)) := by
-    funext x
-    rw [pow_add, ZMod.pow_card, pow_succ]
-  rw [he, ← ZMod.natCast_eq_natCast_iff, expand p (m+p) (m+p) le_rfl,
-    expand p (m+1) (m+p) (by omega), power]
-  exact sum_congr rfl fun j _ => congrArg (· * _) (congrFun power (j : ZMod p))
