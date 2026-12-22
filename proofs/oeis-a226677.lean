@@ -1,64 +1,64 @@
 import OMAStatements.S_oeis_a226677
 
-open OMA.S_oeis_a226677
+-- Credit: @mikkolaaks0
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/e29217e28bd16c23bc6bea72da010b84897f3eb9/proofs/oeis-a226677.lean (via LTS Wiki)
 
-lemma iter (n : ℕ) (k : ℤ) (hk : Odd k) :
-    ∀ i j : ℕ, i + j = n → (T k)^[i] (k + 2 ^ n) = k + 3 ^ i * 2 ^ j := by
-  intro i
-  induction i with
-  | zero => intro j hj; subst hj; simp
-  | succ i ih =>
-    intro j hj
-    rw [Function.iterate_succ_apply', ih (j + 1) (by omega), T,
-      if_neg (Int.not_even_iff_odd.2 (hk.add_even ⟨3 ^ i * 2 ^ j, by ring⟩)),
-      show 3 * (k + 3 ^ i * 2 ^ (j + 1)) - k = 2 * (k + 3 ^ (i + 1) * 2 ^ j) by ring,
-      Int.mul_ediv_cancel_left _ two_ne_zero]
-
-lemma hlt' : ∀ m : ℕ, (2 : ℤ) ^ (m + 2 + 1) < 3 ^ (m + 2)
-  | 0 => by norm_num
-  | m + 1 => by have := hlt' m; ring_nf at *; linarith [pow_pos (by norm_num : (0 : ℤ) < 3) m]
+open OMA.S_oeis_a226677 Finset Function
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a226677.main := by
-  intro n hn
-  rcases (by omega : n = 1 ∨ 2 ≤ n) with rfl | hn2
-  · refine ⟨1, by norm_num, odd_one, 1, by norm_num, 1, by norm_num, ?_, ?_, ?_, ?_⟩
+  rintro (_ | _ | m) hn
+  · omega
+  · refine ⟨1, one_pos, odd_one, 1, one_pos, 1, one_pos, ?_, ?_, ?_, ?_⟩
     · simp [T]
     · intro q hq hq'; omega
     · simp
     · decide
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
-  have hk : Odd ((3 : ℤ) ^ (m + 2) - 2 ^ (m + 2 + 1)) :=
-    (Odd.pow (by decide)).sub_even ⟨2 ^ (m + 2), by ring⟩
-  have hlt := hlt' m
-  set k : ℤ := 3 ^ (m + 2) - 2 ^ (m + 2 + 1) with hkdef
-  have hx := iter (m + 2) k hk
-  refine ⟨k, by omega, hk, k + 2 ^ (m + 2), by positivity, m + 2 + 1, by omega, ?_, ?_, ?_, ?_⟩
-  · rw [Function.iterate_succ_apply', hx _ 0 rfl, T,
-      if_pos ⟨3 ^ (m + 2) - 2 ^ (m + 2), by rw [hkdef]; ring⟩,
-      show k + 3 ^ (m + 2) * 2 ^ 0 = 2 * (k + 2 ^ (m + 2)) by rw [hkdef]; ring,
+  let k : ℤ := 3^(m+2) - 2^(m+2+1)
+  let x := k + 2^(m+2)
+  -- The odd prefix grows from x to 2*x, so the sole halving closes the orbit.
+  have hk : Odd k := (Odd.pow (by decide : Odd (3 : ℤ))).sub_even ⟨2^(m+2), by ring⟩
+  have pos : 0 < k := by
+    have := pow_le_pow_left₀ (by decide : (0 : ℤ) ≤ 2) (by decide : (2 : ℤ) ≤ 3) m
+    unfold k
+    ring_nf
+    linarith [show (0 : ℤ) < 3^m by positivity]
+  have hx : Odd x := hk.add_even ⟨2^(m+1), by ring⟩
+  have iter (i j : ℕ) (h : i+j = m+2) : (T k)^[i] x = k + 3^i * 2^j := by
+    induction i generalizing j with
+    | zero => simp [x, show j = m+2 by omega]
+    | succ i ih =>
+      rw [iterate_succ_apply', ih (j+1) (by omega), T,
+        if_neg (Int.not_even_iff_odd.2 (hk.add_even ⟨3^i * 2^j, by ring⟩)),
+        show 3 * (k + 3^i * 2^(j+1)) - k = 2 * (k + 3^(i+1) * 2^j) by ring,
+        Int.mul_ediv_cancel_left _ two_ne_zero]
+  have last : (T k)^[m+2] x = 2*x := by
+    rw [iter _ 0 rfl]
+    unfold x k
+    ring
+  refine ⟨k, pos, hk, x, by unfold x; positivity, m+2+1, by omega, ?_, ?_, ?_, ?_⟩
+  · rw [iterate_succ_apply', last, T, if_pos (even_two_mul _),
       Int.mul_ediv_cancel_left _ two_ne_zero]
-  · intro q hq hqp h
-    rw [hx q (m + 2 - q) (by omega)] at h
-    have h2 : (2 : ℤ) ^ q < 3 ^ q := pow_lt_pow_left₀ (by norm_num) (by norm_num) (by omega)
-    have h3 : (2 : ℤ) ^ (m + 2) = 2 ^ q * 2 ^ (m + 2 - q) := by
-      rw [← pow_add, Nat.add_sub_cancel' (by omega)]
-    nlinarith [pow_pos (by norm_num : (0 : ℤ) < 2) (m + 2 - q)]
-  · have h0 := Finset.gcd_dvd (f := fun i => (T k)^[i] (k + 2 ^ (m + 2)))
-      (Finset.mem_range.2 (by omega : 0 < m + 2 + 1))
-    have h1 := Finset.gcd_dvd (f := fun i => (T k)^[i] (k + 2 ^ (m + 2)))
-      (Finset.mem_range.2 (by omega : 1 < m + 2 + 1))
-    rw [hx 1 (m + 1) (by omega)] at h1
-    simp only [Function.iterate_zero_apply] at h0
-    obtain ⟨t, ht⟩ : Odd (k + 2 ^ (m + 2)) := hk.add_even ⟨2 ^ (m + 1), by ring⟩
+  · intro q hq h
+    obtain ⟨j, hj⟩ := Nat.exists_eq_add_of_le (show q ≤ m+2 by omega)
+    rw [iter q j hj.symm]
+    apply ne_of_gt
+    unfold x
+    rw [hj, pow_add]
+    exact Int.add_lt_add_left (mul_lt_mul_of_pos_right
+      (pow_lt_pow_left₀ (by decide) (by decide) hq.ne') (by positivity)) _
+  · have dv (i : ℕ) (hi : i < m+2+1) :=
+      Finset.gcd_dvd (f := fun j => (T k)^[j] x) (mem_range.2 hi)
+    have h0 := dv 0 (by omega)
+    simp only [iterate_zero_apply] at h0
+    have h1 := dv 1 (by omega)
+    rw [iter 1 (m+1) (by omega)] at h1
     rw [← Finset.normalize_gcd, normalize_eq_one]
-    exact (IsCoprime.pow_left (m := m + 1) (show IsCoprime (2 : ℤ) (k + 2 ^ (m + 2)) from
-      ⟨-t, 1, by rw [ht]; ring⟩)).isUnit_of_dvd'
-      (by convert dvd_sub h1 h0 using 1; ring) h0
-  · rw [Finset.range_add_one, Finset.filter_insert, if_neg, Finset.filter_true_of_mem,
-      Finset.card_range]
+    exact (IsCoprime.pow_left (m := m+1) (Int.isCoprime_two_left.2 hx)).isUnit_of_dvd'
+      (by convert dvd_sub h1 h0 using 1; unfold x; ring) h0
+  · rw [range_add_one, filter_insert, if_neg, filter_true_of_mem, card_range]
     · intro i hi
-      obtain ⟨j, hj⟩ : ∃ j, m + 2 - i = j + 1 := ⟨m + 1 - i, by simp at hi; omega⟩
-      rw [hx i (j + 1) (by simp at hi; omega)]
-      exact hk.add_even ⟨3 ^ i * 2 ^ j, by ring⟩
-    · rw [hx _ 0 rfl, Int.not_odd_iff_even]
-      exact ⟨3 ^ (m + 2) - 2 ^ (m + 2), by rw [hkdef]; ring⟩
+      obtain ⟨j, hj⟩ := Nat.exists_eq_add_of_lt (mem_range.mp hi)
+      rw [iter i (j+1) (by omega)]
+      exact hk.add_even ⟨3^i * 2^j, by ring⟩
+    · rw [last, Int.not_odd_iff_even]
+      exact even_two_mul _
