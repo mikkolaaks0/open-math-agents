@@ -1,7 +1,13 @@
 import OMAStatements.S_oeis_a279118
 
-namespace A279118Proof
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/e29217e28bd16c23bc6bea72da010b84897f3eb9/proofs/oeis-a279118.lean (via LTS Wiki)
+-- Credit: @mikkolaaks0
+
+-- Outside the expanding diamond the background alternates. By vertical reflection,
+-- the two off-axis neighbors of every horizontal cell contribute equally.
 open OMA.S_oeis_a279118 PowerSeries
+
+namespace A279118Proof
 
 def B : ℕ → Bool | 0 => false | t + 1 => !B t
 
@@ -47,11 +53,17 @@ lemma V (n : ℕ) : (a n : ℚ) = if B n then 0 else (10 ^ (n + 1) - 1) / 9 := b
     simp at this ⊢; linarith
   · simp
 
-lemma R (m : ℕ) : (a (m + 4) : ℚ) = 101 * a (m + 2) - 100 * a m := by
-  simp [V, B]; cases B m <;> simp
-  ring
+end A279118Proof
 
-lemma G : A = (10 * X ^ 2 + 1) * (100 * X ^ 4 - 101 * X ^ 2 + 1)⁻¹ := by
+open A279118Proof in
+theorem OMA.solution : type_of% @OMA.S_oeis_a279118.main := by
+  constructor
+  · intro n h
+    obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
+    qify
+    simp [V, B]
+    cases B m <;> simp
+    ring
   rw [eq_mul_inv_iff_mul_eq (by simp), mul_comm, ← map_ofNat C 100, ← map_ofNat C 101,
     ← map_ofNat C 10]
   ext n
@@ -59,11 +71,3 @@ lemma G : A = (10 * X ^ 2 + 1) * (100 * X ^ 4 - 101 * X ^ 2 + 1)⁻¹ := by
     simp [sub_mul, add_mul, mul_assoc, coeff_X_pow_mul', coeff_X_pow, A, V, B]
   all_goals norm_num
   cases B n <;> norm_num; ring
-
-end A279118Proof
-
-open OMA.S_oeis_a279118 A279118Proof in
-theorem OMA.solution : type_of% @OMA.S_oeis_a279118.main := by
-  refine ⟨fun n h => ?_, G⟩
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
-  exact_mod_cast R m

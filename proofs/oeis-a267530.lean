@@ -1,9 +1,9 @@
 import OMAStatements.S_oeis_a267530
-import Mathlib
+
+-- Credit: @mikkolaaks0
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/e29217e28bd16c23bc6bea72da010b84897f3eb9/proofs/oeis-a267530.lean (via LTS Wiki)
 
 open OMA.S_oeis_a267530 Finset PowerSeries
-
-namespace A267530
 
 def row (t : ℕ) (i : ℤ) : Bool :=
   decide ((t = 0 ∧ i = 0) ∨ (t = 1 ∧ i ≠ -1 ∧ i ≠ 1) ∨
@@ -16,39 +16,32 @@ lemma cells (t : ℕ) (i : ℤ) : cell 141 t i = row t i := by
   induction t generalizing i with
   | zero => simp [cell, row]
   | succ t ih =>
-    simp only [cell, ih]
-    rw [Bool.eq_iff_iff, transition]
-    simp only [row, decide_eq_true_eq, decide_eq_false_iff_not]
+    rw [cell, Bool.eq_iff_iff, transition, ih, ih, ih]
+    simp [row]
     omega
 
 lemma count (t : ℕ) (ht : 2 ≤ t) : a t = (t + 1) / 2 + 2 := by
   let s := range (2*t + 1)
   let p (j : ℕ) := ((j : ℤ) - t) % 2 = 1 ∧ 2 ≤ j ∧ j ≤ t + 1
   let holes := s.filter p
-  have hc : holes.card = (t+1)/2 := by
-    rw [← card_range ((t+1)/2)]
-    refine card_bij' (fun (j : ℕ) _ => (t+1-j)/2)
-      (fun (k : ℕ) _ => t+1-2*k) (t := range ((t+1)/2)) ?_ ?_ ?_ ?_
-    all_goals intro x hx; simp only [holes, s, p, mem_filter, mem_range] at *; omega
-  have h1 : 1 ∉ holes := by simp [holes, p]
-  have h0 : 0 ∉ insert 1 holes := by simp [holes, p]
   have eq : s.filter (fun j : ℕ => cell 141 t ((j : ℤ) - t) ≠ true) = insert 0 (insert 1 holes) := by
     ext j
-    simp only [holes, s, p, mem_filter, mem_insert, mem_range, cells, row, ne_eq, decide_eq_true_eq]
+    simp [holes, s, p, cells, row]
     omega
+  have hc : holes.card = (t+1)/2 := by
+    rw [← card_range ((t+1)/2)]
+    refine card_bij' (fun j _ => (t+1-j)/2) (fun k _ => t+1-2*k) ?_ ?_ ?_ ?_
+    all_goals intro x hx; simp only [holes, s, p, mem_filter, mem_range] at *; omega
   have total := card_filter_add_card_filter_not (s := s) (fun j : ℕ => cell 141 t ((j : ℤ)-t) = true)
-  rw [eq, card_insert_of_notMem h0, card_insert_of_notMem h1, hc] at total
+  rw [eq, card_insert_of_notMem (by simp [holes,p]), card_insert_of_notMem (by simp [holes,p]), hc] at total
   simp only [s, card_range, card_filter] at total
   unfold a onCount
   omega
 
-end A267530
-
 theorem OMA.solution : type_of% @OMA.S_oeis_a267530.main := by
   have recurrence (n : ℕ) (hn : 5 ≤ n) : (a n : ℚ) = a (n-1) + a (n-2) - a (n-3) := by
     exact_mod_cast (show a n = a (n-1) + a (n-2) - a (n-3) by
-      simp (disch := omega) only [A267530.count]
-      omega)
+      simp (disch := omega) only [count]; omega)
   refine ⟨recurrence, ?_⟩
   have init : a 0 = 0 ∧ a 1 = 2 ∧ a 2 = 3 ∧ a 3 = 4 ∧ a 4 = 4 := by decide
   rw [show ∀ f : ℚ⟦X⟧, f * ((1-X)^2*(1+X)) = f - f*X^1 - f*X^2 + f*X^3 by intro; ring,

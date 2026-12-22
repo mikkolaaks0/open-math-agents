@@ -1,5 +1,8 @@
 import OMAStatements.S_oeis_a118109
 
+-- Credit: @mikkolaaks0
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/e29217e28bd16c23bc6bea72da010b84897f3eb9/proofs/oeis-a118109.lean (via LTS Wiki)
+
 /-! OEIS A118109 (Rule 54): closed form of each row, the two-step recurrence a(n+2) = 10000 a(n) + (1 or 111), then the three conjectured formulas. -/
 
 open OMA.S_oeis_a118109 Finset PowerSeries
@@ -17,18 +20,17 @@ lemma p5 (n : ℕ) : a (n + 2) = 10000 * a n + (1 + 110 * (n % 2)) := by
   rw [show 2 * (n + 2) + 1 = 2 * n + 1 + 4 by omega, sum_range_add, mul_sum]
   congr 1
   · refine sum_congr rfl fun j hj => ?_
-    have := mem_range.1 hj
+    simp at hj
     rw [show 2 * (n + 2) - j = 2 * n - j + 4 by omega, pow_add]
     split_ifs <;> omega
-  · have e : ∀ x, 2 * (n + 2) - (2 * n + 1 + x) = 3 - x := by omega
-    simp [e, sum_range_succ]
+  · simp [sum_range_succ, Nat.mul_add, Nat.add_assoc]
     split_ifs <;> omega
 
 lemma p10 (n : ℕ) : 9999 * a n + (1 + 110 * (n % 2)) = (10000 + 1100 * (n % 2)) * 100 ^ n := by
   induction n using Nat.twoStepInduction with
   | zero | one => decide
   | more n ih _ =>
-    rw [p5, pow_add, show ((n + 2 : ℕ) : ℤ) % 2 = n % 2 by omega]
+    simp [p5, pow_add]
     linarith
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a118109.main := by
@@ -36,13 +38,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a118109.main := by
   refine ⟨fun n hn => ?_, ?_, fun n => ?_⟩
   · rcases n with _|_|_|_|n <;> simp [p5] at hn ⊢
     ring
-  · have poly (F : ℚ⟦X⟧) : F * ((1 - X) * (1 + X) * (1 - 100 * X) * (1 + 100 * X)) = F - 10001 • (F * X ^ 2) + 10000 • (F * X ^ 4) := by ring
-    rw [poly, ← Nat.ofNat_nsmul_eq_mul]
+  · rw [show ∀ F : ℚ⟦X⟧, F * ((1-X)*(1+X)*(1-100*X)*(1+100*X)) =
+        F - 10001 • (F*X^2) + 10000 • (F*X^4) by intro; ring,
+        ← Nat.ofNat_nsmul_eq_mul]
     ext n
     rcases n with _|_|_|_|n <;> simp [-nsmul_eq_mul, coeff_mul_X_pow', coeff_X, coeff_one, p5, h] <;> ring
   · have h := p10 n
-    have h0 : 0 ≤ (n : ℤ) % 2 := by omega
-    have h1 : (n : ℤ) % 2 ≤ 1 := by omega
-    qify at h h0 h1
+    have r : 0 ≤ (n : ℤ) % 2 ∧ (n : ℤ) % 2 ≤ 1 := by omega
+    qify at h r
     rw [zpow_natCast, Int.cast_inj, eq_comm, Int.floor_eq_iff]
     constructor <;> linarith
