@@ -1,36 +1,39 @@
 import OMAReductions.R_oeis_a334339_R2
 
+-- Credit: @mikkolaaks0
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/ee35ca9f39adcbbe5a26498de537024feb95211f/proofs/oeis-a334339.R2.H1.lean (via LTS Wiki)
 open ArithmeticFunction
 
-private theorem score {p : ℕ} (h : p.Prime) : sigma 1 p = p+1 := by
-  simpa [Finset.sum_range_succ,add_comm] using sigma_one_apply_prime_pow (i := 1) h
+private lemma primeSum {p : ℕ} (h : p.Prime) : sigma 1 p = p+1 := by
+  simpa [Finset.sum_range_succ, add_comm] using sigma_one_apply_prime_pow (i := 1) h
 
-private theorem triple (R a A : ℕ) (hR : 0 < R)
-    (h : ∃ p q r t : ℕ, R < p ∧ p < q ∧ q < r ∧ p.Prime ∧ q.Prime ∧ r.Prime ∧
-        (p+1)*(q+1)*(r+1) = a*A*t^3) :
-    ∃ x t : ℕ, 0 < x ∧ R.Coprime x ∧ sigma 1 x = a*A*t^3 := by
-  obtain ⟨p,q,r,t,lp,lq,lr,hp,hq,hr,he⟩ := h
-  have pq := (Nat.coprime_primes hp hq).mpr lq.ne
-  have pr := (Nat.coprime_primes hp hr).mpr (lq.trans lr).ne
-  have qr := (Nat.coprime_primes hq hr).mpr lr.ne
-  refine ⟨p*q*r,t,Nat.mul_pos (Nat.mul_pos hp.pos hq.pos) hr.pos,?_,?_⟩
-  · exact ((Nat.coprime_of_lt_prime hR.ne' lp hp).symm.mul_right
-      (Nat.coprime_of_lt_prime hR.ne' (lp.trans lq) hq).symm).mul_right
-        (Nat.coprime_of_lt_prime hR.ne' ((lp.trans lq).trans lr) hr).symm
-  · rw [isMultiplicative_sigma.map_mul_of_coprime (pr.mul_left qr),
-      isMultiplicative_sigma.map_mul_of_coprime pq,score hp,score hq,score hr,he]
+private lemma avoid {n p : ℕ} (hn : 0 < n) (hp : p.Prime) (lt : n < p) :
+    n.Coprime p :=
+  (Nat.coprime_of_lt_prime hn.ne' lt hp).symm
 
 theorem OMA.solution : OMA.R_oeis_a334339_R2.H1 := by
   intro clusters f hf
-  obtain ⟨i,j,A,lt,h⟩ := clusters f hf
-  refine ⟨i,j,lt,?_⟩
+  obtain ⟨i,j,A,hij,h⟩ := clusters f hf
+  refine ⟨i,j,hij,?_⟩
+  have fresh (B a : ℕ) (hb : 0 < B) (ha : a = f i ∨ a = f j) :
+      ∃ x t : ℕ, 0 < x ∧ B.Coprime x ∧ sigma 1 x = a*A*t^3 := by
+    obtain ⟨p,q,r,t,bp,pq,qr,hp,hq,hr,e⟩ := h B a ha
+    refine ⟨p*q*r,t,mul_pos (mul_pos hp.pos hq.pos) hr.pos,?_,?_⟩
+    · exact ((avoid hb hp bp).mul_right (avoid hb hq (bp.trans pq))).mul_right
+        (avoid hb hr ((bp.trans pq).trans qr))
+    · rw [isMultiplicative_sigma.map_mul_of_coprime
+          ((avoid hp.pos hr (pq.trans qr)).mul_left (avoid hq.pos hr qr)),
+        isMultiplicative_sigma.map_mul_of_coprime (avoid hp.pos hq pq),
+        primeSum hp, primeSum hq, primeSum hr]
+      exact e
   intro R hR
-  obtain ⟨x,u,px,cx,sx⟩ := triple R (f i) A hR (h _ _ (.inl rfl))
-  obtain ⟨y,v,py,cy,sy⟩ := triple (R*x) (f j) A (by positivity) (h _ _ (.inr rfl))
-  obtain ⟨z,w,pz,cz,sz⟩ := triple (R*(x*y)) (f j) A (by positivity) (h _ _ (.inr rfl))
-  obtain ⟨ry,xy⟩ := Nat.coprime_mul_iff_left.mp cy
-  obtain ⟨rz,xyz⟩ := Nat.coprime_mul_iff_left.mp cz
+  -- Exclude the whole support already used, keeping the three products coprime.
+  obtain ⟨x,u,hx,cx,sx⟩ := fresh R (f i) hR (.inl rfl)
+  obtain ⟨y,v,hy,cy,sy⟩ := fresh (R*x) (f j) (by positivity) (.inr rfl)
+  obtain ⟨z,w,hz,cz,sz⟩ := fresh (R*(x*y)) (f j) (by positivity) (.inr rfl)
+  obtain ⟨ry,cxy⟩ := Nat.coprime_mul_iff_left.mp cy
+  obtain ⟨rz,cxyz⟩ := Nat.coprime_mul_iff_left.mp cz
   refine ⟨x*y*z,A*u*v*w,by positivity,(cx.mul_right ry).mul_right rz,?_⟩
-  rw [isMultiplicative_sigma.map_mul_of_coprime xyz,
-    isMultiplicative_sigma.map_mul_of_coprime xy,sx,sy,sz]
+  rw [isMultiplicative_sigma.map_mul_of_coprime cxyz,
+    isMultiplicative_sigma.map_mul_of_coprime cxy, sx, sy, sz]
   ring
