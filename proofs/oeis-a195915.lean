@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a195915
 
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/25156385657de2d5e8142a0fcb4236abd67dd814/proofs/oeis-a195915.lean (via LTS Wiki)
+
 /-!
 The power-of-two c for A195915. The recurrence and cancellation
 argument follow the earlier proofs by @dwilfand-sys and @Ksungwon09.
@@ -20,8 +22,7 @@ private lemma c (j n k : ℕ) :
   | zero => rfl
   | succ j ih =>
     simp only [pow_succ, Nat.mul_two, ← Nat.add_assoc]
-    rw [ih (n+2^j) (k+2^j), ih n k, ih n (k+2^j)]
-    rw [← Nat.xor_assoc, Nat.xor_assoc (entry n k), Nat.xor_self, Nat.xor_zero]
+    rw [ih, ih, ih, Nat.xor_assoc, Nat.xor_xor_cancel_left]
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a195915.main := by
   intro j n k _ hn

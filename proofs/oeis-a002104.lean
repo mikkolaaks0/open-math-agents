@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a002104
 
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/25156385657de2d5e8142a0fcb4236abd67dd814/proofs/oeis-a002104.lean (via LTS Wiki)
+
 open OMA.S_oeis_a002104 Finset Nat in
 theorem OMA.solution : type_of% @OMA.S_oeis_a002104.main := by
   let c (n : ℕ) : ℤ := ∑ k ∈ range (n+1), (n.descFactorial k : ℤ)
@@ -13,8 +15,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a002104.main := by
   have hc (n : ℕ) : c (n+1) = (n+1)*c n+1 := by
     simp only [c, sum_range_succ', descFactorial_zero, succ_descFactorial_succ,
       cast_mul, cast_one, cast_add, ← mul_sum, add_comm]
-  intro n hn
-  obtain ⟨m, rfl⟩ : ∃ m, n = m+3 := ⟨n-3, by omega⟩
-  simp only [show m+3-1=m+2 by omega, show m+3-2=m+1 by omega,
-    Nat.add_sub_cancel, ha, hc, cast_add, cast_ofNat]
+  rintro (_|_|_|n) h <;> try omega
+  simp only [Nat.succ_sub_succ_eq_sub, Nat.sub_zero, ha, hc, cast_succ]
   ring
