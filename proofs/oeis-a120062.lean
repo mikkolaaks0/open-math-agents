@@ -1,12 +1,15 @@
 import OMAStatements.S_oeis_a120062
 
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/e29217e28bd16c23bc6bea72da010b84897f3eb9/proofs/oeis-a120062.lean (via LTS Wiki)
+
+-- Credit: @mikkolaaks0
 /- Hugo Pfoertner's A120062, with the extremal triangle given by David W. Wilson.
 First formal proof in #44150.  We use its semiperimeter variables, and bound the
 smallest one directly by the ordered Heron equation. -/
 private lemma longest (t x y z : ℤ) (ht : 0 < t) (hz : 0 < z)
     (hzy : z ≤ y) (hyx : y ≤ x) (h : x*y*z = t*(x+y+z)) :
     x + y ≤ t^2 + 3*t + 1 := by
-  have hx : 0 < x := by omega
+  have hx : 0 < x := hz.trans_le (hzy.trans hyx)
   have hmin : t < y*z := by
     by_contra! hle
     nlinarith [mul_le_mul_of_nonneg_left hle hx.le,
@@ -34,21 +37,14 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a120062.main := by
       ring
   · rintro a b c ⟨_, hab, hbc, hc, he⟩
     have hs : Even ((a:ℤ)+b+c) := by
-      by_contra oddSum
-      obtain ⟨k,hk⟩ := Int.not_even_iff_odd.mp oddSum
-      have u : Odd ((b:ℤ)+c-a) := ⟨k-a, by omega⟩
-      have v : Odd ((a:ℤ)+c-b) := ⟨k-b, by omega⟩
-      have w : Odd ((a:ℤ)+b-c) := ⟨k-c, by omega⟩
-      have oddProd := (u.mul v).mul w
-      rw [he] at oddProd
-      exact (Int.not_even_iff_odd.mpr oddProd) ⟨2*(n:ℤ)^2*(a+b+c), by ring⟩
+      have h : Even (((b:ℤ)+c-a)*(a+c-b)*(a+b-c)) := by
+        rw [he]; exact ⟨2*(n:ℤ)^2*(a+b+c), by ring⟩
+      rw [Int.even_mul, Int.even_mul] at h
+      simp only [Int.even_iff] at h ⊢
+      omega
     obtain ⟨s,hs⟩ := hs
     have heron : (s-a)*(s-b)*(s-c) = (n:ℤ)^2*((s-a)+(s-b)+(s-c)) := by
-      rw [show (b:ℤ)+c-a = 2*(s-a) by omega,
-          show (a:ℤ)+c-b = 2*(s-b) by omega,
-          show (a:ℤ)+b-c = 2*(s-c) by omega,
-          show (a:ℤ)+b+c = 2*s by omega] at he
-      rw [show (s-a)+(s-b)+(s-c) = s by omega]
+      rw [show (c:ℤ) = 2*s-a-b by omega] at he ⊢
       linarith only [he]
     have bound := longest ((n:ℤ)^2) (s-a) (s-b) (s-c) (by positivity)
       (by omega) (by omega) (by omega) heron
