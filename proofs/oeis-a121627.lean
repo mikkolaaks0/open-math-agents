@@ -1,10 +1,7 @@
 import OMAStatements.S_oeis_a121627
 
-/- Gary W. Adamson's conjectures, OEIS A121627. Hieronymus Fischer gave the
-coordinate recurrence and a closed form in 2011. Statement #23625, first
-Lean proof #24890, later proof #63755.
-The four lines through the origin suffice: each nonzero real coordinate
-divides both coordinates, and that divisibility persists at every later index. -/
+-- Credit: @mikkolaaks0
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/52079ff3f9ba368263f8ecd8b4842c995947875e/proofs/oeis-a121627.lean (via LTS Wiki)
 
 open OMA.S_oeis_a121627
 
@@ -26,11 +23,7 @@ private theorem directions (n : ℕ) :
   | zero => exact Or.inr (Or.inl rfl)
   | succ n ih =>
     rw [stepReal, stepImag]
-    rcases ih with h | h | h | h
-    · exact Or.inr (Or.inr (Or.inr (by rw [h]; ring)))
-    · exact Or.inr (Or.inr (Or.inl (by rw [h]; ring)))
-    · exact Or.inl (by rw [h]; ring)
-    · exact Or.inr (Or.inl (by rw [h]; ring))
+    rcases ih with h | h | h | h <;> simp [h, mul_neg]
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a121627.main := by
   intro n m _ hnm hn _ _

@@ -1,12 +1,12 @@
 import OMAStatements.S_oeis_a131853
 
+-- Credit: @mikkolaaks0
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/52079ff3f9ba368263f8ecd8b4842c995947875e/proofs/oeis-a131853.lean (via LTS Wiki)
+
 open OMA.S_oeis_a131853
 
-theorem k (n) : ((z n).re + 2 * (z n).im - n) % 5 = 0 := by
-  induction n using Nat.strong_induction_on with | _ n ih => ?_
-  rw [z]; split_ifs with h
-  · simp [h]
-  · have := ih (n/2) (by omega); dsimp only; omega
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a131853.main := fun n h => by
-  have := k n; rw [h] at this; simp at this; omega
+theorem OMA.solution : type_of% @OMA.S_oeis_a131853.main := by
+  intro n h
+  suffices ((z n).re + 2 * (z n).im - n) % 5 = 0 by simp [h] at this; omega
+  clear h
+  induction n using z.induct <;> rw [z] <;> simp_all <;> omega

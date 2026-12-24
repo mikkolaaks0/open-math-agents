@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a123167
-import Mathlib
+
+-- Credit: @mikkolaaks0
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/52079ff3f9ba368263f8ecd8b4842c995947875e/proofs/oeis-a123167.lean (via LTS Wiki)
 
 open OMA.S_oeis_a123167 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a123167.main := by
@@ -8,7 +10,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a123167.main := by
     rw [hx, Rat.num_div_eq_of_coprime hD (Int.isCoprime_iff_gcd_eq_one.1 ⟨u, v, hc⟩)]
   intro n hn
   obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
-  · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' (show 1 ≤ m by omega)
+  · obtain _|j := m
+    · omega
     rw [show a (2*(j+1)) = 4*j+3 by simp [a]; omega]
     exact R _ (2*(j+1)^2) (-(4*j+5)) 8 (by positivity) (by push_cast; ring) _ (by
       push_cast
