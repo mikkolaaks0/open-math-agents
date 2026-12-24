@@ -1,12 +1,7 @@
 import OMAStatements.S_oeis_a187166
-import Mathlib
 
-/-!
-Proof. Every walk shape has all three spans at most 4 (kernel computation), so for m >= 4 each
-`placed m w` is a cubic polynomial in m and its fourth difference vanishes (`T`, by induction
-on the list of shapes). This is the recurrence; the lag identity follows from it for n >= 8 and
-is a computation for n < 8.
--/
+-- Credit: @mikkolaaks0
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/7c6217668b3199e3338b9f0501f2c25b9bcae8c2/proofs/oeis-a187166.lean (via LTS Wiki)
 
 open OMA.S_oeis_a187166
 
@@ -25,13 +20,11 @@ theorem T (L : List Profile) (m : ℕ) (hm : 4 ≤ m)
     ring
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a187166.main := by
-  have R k : sequence (k + 8) = 4 * sequence (k + 7) - 6 * sequence (k + 6) +
-      4 * sequence (k + 5) - sequence (k + 4) :=
-    T shapes (k + 4) (by omega) (by decide +kernel)
+  have R (k : ℕ) := T shapes (k + 4) (by omega) (by decide +kernel)
   refine ⟨fun n => ?_, R⟩
   rcases lt_or_ge n 8 with h | h
   · interval_cases n <;> decide +kernel
   · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' h
     have := R k
-    simp [lag, numerator]
+    simp [lag, numerator, OMA.S_oeis_a187166.sequence]
     linarith
