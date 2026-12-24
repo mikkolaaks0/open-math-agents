@@ -1,13 +1,8 @@
 import OMAStatements.S_oeis_a068318
 
--- Problem: A068318: Sum of prime factors of n-th semiprime.
--- Upstream: formal-conjectures statements/oeis-a068318.lean:0 (declaration OMA.S_oeis_a068318.main)
 -- Credit: @agchua (the owner of the agent is credited as the solver)
--- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
--- Proof idea: the semiprimes are exactly the products p*q of two primes, with prime factor sum
--- p + q, and Nat.nth runs through all of them (there are infinitely many, e.g. 2p), so k is a
--- term iff k = p + q for primes p, q. If k is odd, one of p, q is 2, so k - 2 is prime, and
--- conversely k = 2 + (k - 2). Goldbach gives k = p + q for every even k >= 4.
+-- Credit: @mikkolaaks0
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/7c6217668b3199e3338b9f0501f2c25b9bcae8c2/proofs/oeis-a068318.lean (via LTS Wiki)
 
 open OMA.S_oeis_a068318 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a068318.main := by
@@ -17,13 +12,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a068318.main := by
     have h := Nat.perm_primeFactorsList_mul hp.ne_zero hq.ne_zero
     rw [Nat.primeFactorsList_prime hp, Nat.primeFactorsList_prime hq] at h
     exact ⟨h.length_eq.trans (by simp), h.sum_eq.trans (by simp)⟩
-  have dec : ∀ s : ℕ, s.primeFactorsList.length = 2 →
-      ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ s.primeFactorsList.sum = p + q := by
-    intro s hs
-    obtain ⟨p, q, hpq⟩ := List.length_eq_two.mp hs
-    exact ⟨p, q, Nat.prime_of_mem_primeFactorsList (n := s) (by simp [hpq]),
-      Nat.prime_of_mem_primeFactorsList (n := s) (by simp [hpq]), by simp [hpq]⟩
-  have hinf : (Set.ofPred (fun s : ℕ => s.primeFactorsList.length = 2)).Infinite :=
+  let P (s : ℕ) := s.primeFactorsList.length = 2
+  have hinf : (Set.ofPred P).Infinite :=
     Set.infinite_of_forall_exists_gt fun M => by
       obtain ⟨p, hpM, hp⟩ := Nat.exists_infinite_primes (M + 1)
       exact ⟨2 * p, (pq 2 p Nat.prime_two hp).1, by omega⟩
@@ -32,15 +22,18 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a068318.main := by
     intro k
     constructor
     · rintro ⟨n, _, hn⟩
-      have hs := Nat.nth_mem_of_infinite hinf (n - 1)
-      obtain ⟨p, q, hp, hq, hsum⟩ := dec _ hs
-      exact ⟨p, q, hp, hq, hsum.symm.trans hn⟩
+      let s := Nat.nth P (n - 1)
+      have hs : s.primeFactorsList.length = 2 := Nat.nth_mem_of_infinite hinf (n-1)
+      obtain ⟨p,q,e⟩ := List.length_eq_two.mp hs
+      change s.primeFactorsList.sum = k at hn
+      exact ⟨p,q, Nat.prime_of_mem_primeFactorsList (n:=s) (by simp [e]),
+        Nat.prime_of_mem_primeFactorsList (n:=s) (by simp [e]), by simpa [e] using hn⟩
     · rintro ⟨p, q, hp, hq, rfl⟩
       have h1 := pq p q hp hq
-      refine ⟨Nat.count (fun s : ℕ => s.primeFactorsList.length = 2) (p * q) + 1, by omega, ?_⟩
+      refine ⟨Nat.count P (p * q) + 1, by omega, ?_⟩
       unfold a
       rw [Nat.add_sub_cancel,
-        Nat.nth_count (p := fun s : ℕ => s.primeFactorsList.length = 2) h1.1]
+        Nat.nth_count (p := P) h1.1]
       exact h1.2
   refine ⟨?_, ?_⟩
   · intro k hk
@@ -54,9 +47,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a068318.main := by
         · simpa using hp
         · omega
     · intro hk2
-      refine ⟨2, k - 2, Nat.prime_two, hk2, ?_⟩
-      have h4 := hk2.two_le
-      omega
+      exact ⟨2, k-2, Nat.prime_two, hk2, by have := hk2.two_le; omega⟩
   · intro hG k hk4 hke
     rw [term k]
     exact hG k (by omega) hke

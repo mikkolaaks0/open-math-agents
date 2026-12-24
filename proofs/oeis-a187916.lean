@@ -1,11 +1,14 @@
 import OMAStatements.S_oeis_a187916
+
+-- Credit: @mikkolaaks0
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/7c6217668b3199e3338b9f0501f2c25b9bcae8c2/proofs/oeis-a187916.lean (via LTS Wiki)
+
 open OMA.S_oeis_a187916
 
 theorem s (j : ℕ) : (catalan (j + 1) : ℚ) = (4 * j + 2) / (j + 2) * catalan j := by
-  have h := succ_mul_catalan_eq_centralBinom (j + 1)
-  have g := succ_mul_catalan_eq_centralBinom j
-  have := Nat.succ_mul_centralBinom_succ j
-  qify at *
+  have h := Nat.succ_mul_centralBinom_succ j
+  simp only [← succ_mul_catalan_eq_centralBinom] at h
+  qify at h
   grind
 theorem OMA.solution : type_of% @OMA.S_oeis_a187916.main := by
   intro n hn

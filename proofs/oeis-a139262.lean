@@ -1,5 +1,8 @@
 import OMAStatements.S_oeis_a139262
 
+-- Credit: @mikkolaaks0
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/7c6217668b3199e3338b9f0501f2c25b9bcae8c2/proofs/oeis-a139262.lean (via LTS Wiki)
+
 open OMA.S_oeis_a139262 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a139262.main := by
   intro n hn
@@ -10,5 +13,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a139262.main := by
     rcases j with _ | j
     · simp [a]
     · obtain ⟨c, hc⟩ := Nat.two_dvd_centralBinom_succ j
-      exact Int.mul_ediv_cancel' ⟨(j+2)*c - 2*4^j, by rw [hc, pow_succ]; push_cast; ring⟩
+      unfold a
+      rw [hc,pow_succ]
+      push_cast
+      grind
   grind
